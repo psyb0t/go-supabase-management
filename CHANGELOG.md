@@ -2,6 +2,13 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.6.2, 2026-12-01
+
+- Added `ApiErrors` (`*[]struct{...}`, `api_errors`) to `UpdateRunStatusBody`. Each item has `Method`, `Path`, `StatusCode` (0 if the request timed out) and `Step`. For each step whose status is in the request, the errors replace its stored errors, or clear them if none are listed.
+- Added the enum `UpdateRunStatusBodyApiErrorsStep` with `UpdateRunStatusBodyApiErrorsStepClone`, `UpdateRunStatusBodyApiErrorsStepConfigure`, `UpdateRunStatusBodyApiErrorsStepDeploy`, `UpdateRunStatusBodyApiErrorsStepHealth`, `UpdateRunStatusBodyApiErrorsStepMigrate`, `UpdateRunStatusBodyApiErrorsStepPull` and `UpdateRunStatusBodyApiErrorsStepSeed`. Its `Valid` method accepts them.
+- Updated the doc example of `UpdateRunStatusBody` to show `api_errors`.
+- No existing exported names changed.
+
 ## v0.6.1, 2026-11-27
 
 - Added a `JSON400` field (`*PlanGateErrorBody`) and a `GetJSON400` method to `V1RestorePitrBackupResponse`. `ParseV1RestorePitrBackupResponse` now decodes a JSON 400 response body into it.

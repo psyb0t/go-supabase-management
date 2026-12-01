@@ -3794,6 +3794,39 @@ func (e UpdateProviderResponseOutputSamlNameIdFormat) Valid() bool {
 	}
 }
 
+// Defines values for UpdateRunStatusBodyApiErrorsStep.
+const (
+	UpdateRunStatusBodyApiErrorsStepClone     UpdateRunStatusBodyApiErrorsStep = "clone"
+	UpdateRunStatusBodyApiErrorsStepConfigure UpdateRunStatusBodyApiErrorsStep = "configure"
+	UpdateRunStatusBodyApiErrorsStepDeploy    UpdateRunStatusBodyApiErrorsStep = "deploy"
+	UpdateRunStatusBodyApiErrorsStepHealth    UpdateRunStatusBodyApiErrorsStep = "health"
+	UpdateRunStatusBodyApiErrorsStepMigrate   UpdateRunStatusBodyApiErrorsStep = "migrate"
+	UpdateRunStatusBodyApiErrorsStepPull      UpdateRunStatusBodyApiErrorsStep = "pull"
+	UpdateRunStatusBodyApiErrorsStepSeed      UpdateRunStatusBodyApiErrorsStep = "seed"
+)
+
+// Valid indicates whether the value is a known member of the UpdateRunStatusBodyApiErrorsStep enum.
+func (e UpdateRunStatusBodyApiErrorsStep) Valid() bool {
+	switch e {
+	case UpdateRunStatusBodyApiErrorsStepClone:
+		return true
+	case UpdateRunStatusBodyApiErrorsStepConfigure:
+		return true
+	case UpdateRunStatusBodyApiErrorsStepDeploy:
+		return true
+	case UpdateRunStatusBodyApiErrorsStepHealth:
+		return true
+	case UpdateRunStatusBodyApiErrorsStepMigrate:
+		return true
+	case UpdateRunStatusBodyApiErrorsStepPull:
+		return true
+	case UpdateRunStatusBodyApiErrorsStepSeed:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateRunStatusBodyClone.
 const (
 	UpdateRunStatusBodyCloneCREATED    UpdateRunStatusBodyClone = "CREATED"
@@ -8745,8 +8778,17 @@ type UpdateRealtimeConfigBody struct {
 	Suspend *bool `json:"suspend,omitempty"`
 }
 
-// UpdateRunStatusBody Example: {"clone":"RUNNING","configure":"RUNNING","deploy":"CREATED","migrate":"RUNNING"}
+// UpdateRunStatusBody Example: {"api_errors":[{"method":"PUT","path":"/v1/projects/abcdefghijklmnopqrst/config/auth","status_code":503,"step":"configure"}],"clone":"RUNNING","configure":"RUNNING","deploy":"CREATED","migrate":"RUNNING"}
 type UpdateRunStatusBody struct {
+	// ApiErrors Management API errors of the run so far. For each step whose status is in the request, these replace its stored errors, or clear them if none are listed. Errors of a step without a status in the request are ignored.
+	ApiErrors *[]struct {
+		Method string `json:"method"`
+		Path   string `json:"path"`
+
+		// StatusCode HTTP status code of the response, or 0 if the request timed out
+		StatusCode int                              `json:"status_code"`
+		Step       UpdateRunStatusBodyApiErrorsStep `json:"step"`
+	} `json:"api_errors,omitempty"`
 	Clone     *UpdateRunStatusBodyClone     `json:"clone,omitempty"`
 	Configure *UpdateRunStatusBodyConfigure `json:"configure,omitempty"`
 	Deploy    *UpdateRunStatusBodyDeploy    `json:"deploy,omitempty"`
@@ -8755,6 +8797,9 @@ type UpdateRunStatusBody struct {
 	Pull      *UpdateRunStatusBodyPull      `json:"pull,omitempty"`
 	Seed      *UpdateRunStatusBodySeed      `json:"seed,omitempty"`
 }
+
+// UpdateRunStatusBodyApiErrorsStep defines model for UpdateRunStatusBody.ApiErrors.Step.
+type UpdateRunStatusBodyApiErrorsStep string
 
 // UpdateRunStatusBodyClone defines model for UpdateRunStatusBody.Clone.
 type UpdateRunStatusBodyClone string
