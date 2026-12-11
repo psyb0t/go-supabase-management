@@ -2,6 +2,13 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.6.3, 2026-12-11
+
+- Raised the `go` directive in `go.mod` from 1.26.11 to 1.26.12. The release fixes three standard library vulnerabilities, including GO-2026-7049 in `net/http`.
+- Updated `Dockerfile.dev` to the `golang:1.26.12-trixie` base image, pinned by digest.
+- Updated the minimum Go version in the setup reference to 1.26.12.
+- No exported API changed.
+
 ## v0.6.2, 2026-12-01
 
 - Added `ApiErrors` (`*[]struct{...}`, `api_errors`) to `UpdateRunStatusBody`. Each item has `Method`, `Path`, `StatusCode` (0 if the request timed out) and `Step`. For each step whose status is in the request, the errors replace its stored errors, or clear them if none are listed.
