@@ -11,6 +11,39 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for ActionRunApiErrorStep.
+const (
+	ActionRunApiErrorStepClone     ActionRunApiErrorStep = "clone"
+	ActionRunApiErrorStepConfigure ActionRunApiErrorStep = "configure"
+	ActionRunApiErrorStepDeploy    ActionRunApiErrorStep = "deploy"
+	ActionRunApiErrorStepHealth    ActionRunApiErrorStep = "health"
+	ActionRunApiErrorStepMigrate   ActionRunApiErrorStep = "migrate"
+	ActionRunApiErrorStepPull      ActionRunApiErrorStep = "pull"
+	ActionRunApiErrorStepSeed      ActionRunApiErrorStep = "seed"
+)
+
+// Valid indicates whether the value is a known member of the ActionRunApiErrorStep enum.
+func (e ActionRunApiErrorStep) Valid() bool {
+	switch e {
+	case ActionRunApiErrorStepClone:
+		return true
+	case ActionRunApiErrorStepConfigure:
+		return true
+	case ActionRunApiErrorStepDeploy:
+		return true
+	case ActionRunApiErrorStepHealth:
+		return true
+	case ActionRunApiErrorStepMigrate:
+		return true
+	case ActionRunApiErrorStepPull:
+		return true
+	case ActionRunApiErrorStepSeed:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ActionRunResponseOutputRunStepsName.
 const (
 	ActionRunResponseOutputRunStepsNameClone     ActionRunResponseOutputRunStepsName = "clone"
@@ -2860,13 +2893,13 @@ func (e ProjectUpgradeEligibilityResponseOutputValidationErrors8Type) Valid() bo
 
 // Defines values for ProjectUpgradeEligibilityResponseOutputValidationErrors9Type.
 const (
-	ProjectUpgradeEligibilityResponseOutputValidationErrors9TypeX86Architecture ProjectUpgradeEligibilityResponseOutputValidationErrors9Type = "x86_architecture"
+	ProjectUpgradeEligibilityResponseOutputValidationErrors9TypeTableUsingAclitemType ProjectUpgradeEligibilityResponseOutputValidationErrors9Type = "table_using_aclitem_type"
 )
 
 // Valid indicates whether the value is a known member of the ProjectUpgradeEligibilityResponseOutputValidationErrors9Type enum.
 func (e ProjectUpgradeEligibilityResponseOutputValidationErrors9Type) Valid() bool {
 	switch e {
-	case ProjectUpgradeEligibilityResponseOutputValidationErrors9TypeX86Architecture:
+	case ProjectUpgradeEligibilityResponseOutputValidationErrors9TypeTableUsingAclitemType:
 		return true
 	default:
 		return false
@@ -2875,13 +2908,28 @@ func (e ProjectUpgradeEligibilityResponseOutputValidationErrors9Type) Valid() bo
 
 // Defines values for ProjectUpgradeEligibilityResponseOutputValidationErrors10Type.
 const (
-	ProjectUpgradeEligibilityResponseOutputValidationErrors10TypeProjectHibernating ProjectUpgradeEligibilityResponseOutputValidationErrors10Type = "project_hibernating"
+	ProjectUpgradeEligibilityResponseOutputValidationErrors10TypeX86Architecture ProjectUpgradeEligibilityResponseOutputValidationErrors10Type = "x86_architecture"
 )
 
 // Valid indicates whether the value is a known member of the ProjectUpgradeEligibilityResponseOutputValidationErrors10Type enum.
 func (e ProjectUpgradeEligibilityResponseOutputValidationErrors10Type) Valid() bool {
 	switch e {
-	case ProjectUpgradeEligibilityResponseOutputValidationErrors10TypeProjectHibernating:
+	case ProjectUpgradeEligibilityResponseOutputValidationErrors10TypeX86Architecture:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProjectUpgradeEligibilityResponseOutputValidationErrors11Type.
+const (
+	ProjectUpgradeEligibilityResponseOutputValidationErrors11TypeProjectHibernating ProjectUpgradeEligibilityResponseOutputValidationErrors11Type = "project_hibernating"
+)
+
+// Valid indicates whether the value is a known member of the ProjectUpgradeEligibilityResponseOutputValidationErrors11Type enum.
+func (e ProjectUpgradeEligibilityResponseOutputValidationErrors11Type) Valid() bool {
+	switch e {
+	case ProjectUpgradeEligibilityResponseOutputValidationErrors11TypeProjectHibernating:
 		return true
 	default:
 		return false
@@ -3070,6 +3118,7 @@ const (
 	RegionsInfoV1OutputAllSpecificProviderAWS       RegionsInfoV1OutputAllSpecificProvider = "AWS"
 	RegionsInfoV1OutputAllSpecificProviderAWSK8S    RegionsInfoV1OutputAllSpecificProvider = "AWS_K8S"
 	RegionsInfoV1OutputAllSpecificProviderAWSNIMBUS RegionsInfoV1OutputAllSpecificProvider = "AWS_NIMBUS"
+	RegionsInfoV1OutputAllSpecificProviderAWSSPARK  RegionsInfoV1OutputAllSpecificProvider = "AWS_SPARK"
 )
 
 // Valid indicates whether the value is a known member of the RegionsInfoV1OutputAllSpecificProvider enum.
@@ -3080,6 +3129,8 @@ func (e RegionsInfoV1OutputAllSpecificProvider) Valid() bool {
 	case RegionsInfoV1OutputAllSpecificProviderAWSK8S:
 		return true
 	case RegionsInfoV1OutputAllSpecificProviderAWSNIMBUS:
+		return true
+	case RegionsInfoV1OutputAllSpecificProviderAWSSPARK:
 		return true
 	default:
 		return false
@@ -3226,6 +3277,7 @@ const (
 	RegionsInfoV1OutputRecommendationsSpecificProviderAWS       RegionsInfoV1OutputRecommendationsSpecificProvider = "AWS"
 	RegionsInfoV1OutputRecommendationsSpecificProviderAWSK8S    RegionsInfoV1OutputRecommendationsSpecificProvider = "AWS_K8S"
 	RegionsInfoV1OutputRecommendationsSpecificProviderAWSNIMBUS RegionsInfoV1OutputRecommendationsSpecificProvider = "AWS_NIMBUS"
+	RegionsInfoV1OutputRecommendationsSpecificProviderAWSSPARK  RegionsInfoV1OutputRecommendationsSpecificProvider = "AWS_SPARK"
 )
 
 // Valid indicates whether the value is a known member of the RegionsInfoV1OutputRecommendationsSpecificProvider enum.
@@ -3236,6 +3288,8 @@ func (e RegionsInfoV1OutputRecommendationsSpecificProvider) Valid() bool {
 	case RegionsInfoV1OutputRecommendationsSpecificProviderAWSK8S:
 		return true
 	case RegionsInfoV1OutputRecommendationsSpecificProviderAWSNIMBUS:
+		return true
+	case RegionsInfoV1OutputRecommendationsSpecificProviderAWSSPARK:
 		return true
 	default:
 		return false
@@ -3788,39 +3842,6 @@ func (e UpdateProviderResponseOutputSamlNameIdFormat) Valid() bool {
 	case UpdateProviderResponseOutputSamlNameIdFormatUrnOasisNamesTcSAML20NameidFormatPersistent:
 		return true
 	case UpdateProviderResponseOutputSamlNameIdFormatUrnOasisNamesTcSAML20NameidFormatTransient:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for UpdateRunStatusBodyApiErrorsStep.
-const (
-	UpdateRunStatusBodyApiErrorsStepClone     UpdateRunStatusBodyApiErrorsStep = "clone"
-	UpdateRunStatusBodyApiErrorsStepConfigure UpdateRunStatusBodyApiErrorsStep = "configure"
-	UpdateRunStatusBodyApiErrorsStepDeploy    UpdateRunStatusBodyApiErrorsStep = "deploy"
-	UpdateRunStatusBodyApiErrorsStepHealth    UpdateRunStatusBodyApiErrorsStep = "health"
-	UpdateRunStatusBodyApiErrorsStepMigrate   UpdateRunStatusBodyApiErrorsStep = "migrate"
-	UpdateRunStatusBodyApiErrorsStepPull      UpdateRunStatusBodyApiErrorsStep = "pull"
-	UpdateRunStatusBodyApiErrorsStepSeed      UpdateRunStatusBodyApiErrorsStep = "seed"
-)
-
-// Valid indicates whether the value is a known member of the UpdateRunStatusBodyApiErrorsStep enum.
-func (e UpdateRunStatusBodyApiErrorsStep) Valid() bool {
-	switch e {
-	case UpdateRunStatusBodyApiErrorsStepClone:
-		return true
-	case UpdateRunStatusBodyApiErrorsStepConfigure:
-		return true
-	case UpdateRunStatusBodyApiErrorsStepDeploy:
-		return true
-	case UpdateRunStatusBodyApiErrorsStepHealth:
-		return true
-	case UpdateRunStatusBodyApiErrorsStepMigrate:
-		return true
-	case UpdateRunStatusBodyApiErrorsStepPull:
-		return true
-	case UpdateRunStatusBodyApiErrorsStepSeed:
 		return true
 	default:
 		return false
@@ -5834,6 +5855,19 @@ type AcceptInviteExternalUserJitAccessBody struct {
 	Token string              `json:"token"`
 }
 
+// ActionRunApiError defines model for ActionRunApiError.
+type ActionRunApiError struct {
+	Method string `json:"method"`
+	Path   string `json:"path"`
+
+	// StatusCode HTTP status code of the response, or 0 if the request timed out
+	StatusCode int                   `json:"status_code"`
+	Step       ActionRunApiErrorStep `json:"step"`
+}
+
+// ActionRunApiErrorStep defines model for ActionRunApiError.Step.
+type ActionRunApiErrorStep string
+
 // ActionRunResponseOutput defines model for ActionRunResponse_Output.
 type ActionRunResponseOutput struct {
 	BranchId   string      `json:"branch_id"`
@@ -6316,6 +6350,7 @@ type BulkUpdateFunctionResponseOutput struct {
 		ImportMapPath  *string                                         `json:"import_map_path,omitempty"`
 		Name           string                                          `json:"name"`
 		Slug           string                                          `json:"slug"`
+		SourceSha256   *string                                         `json:"source_sha256,omitempty"`
 		Status         BulkUpdateFunctionResponseOutputFunctionsStatus `json:"status"`
 		UpdatedAt      int64                                           `json:"updated_at"`
 		VerifyJwt      *bool                                           `json:"verify_jwt,omitempty"`
@@ -6637,6 +6672,8 @@ type CreateSigningKeyBodyStatus string
 
 // CreateThirdPartyAuthBody Example: {"jwks_url":"https://login.acme.com/.well-known/jwks.json","oidc_issuer_url":"https://login.acme.com"}
 type CreateThirdPartyAuthBody struct {
+	// CustomJwks Deprecated: has no effect. Signing keys are only resolved from `jwks_url` or `oidc_issuer_url`.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	CustomJwks    interface{} `json:"custom_jwks,omitempty"`
 	JwksUrl       *string     `json:"jwks_url,omitempty"`
 	OidcIssuerUrl *string     `json:"oidc_issuer_url,omitempty"`
@@ -6728,6 +6765,7 @@ type DeployFunctionResponseOutput struct {
 	ImportMapPath  *string                            `json:"import_map_path,omitempty"`
 	Name           string                             `json:"name"`
 	Slug           string                             `json:"slug"`
+	SourceSha256   *string                            `json:"source_sha256,omitempty"`
 	Status         DeployFunctionResponseOutputStatus `json:"status"`
 	UpdatedAt      *int64                             `json:"updated_at,omitempty"`
 	VerifyJwt      *bool                              `json:"verify_jwt,omitempty"`
@@ -6844,6 +6882,7 @@ type FunctionResponseOutput struct {
 	ImportMapPath  *string                      `json:"import_map_path,omitempty"`
 	Name           string                       `json:"name"`
 	Slug           string                       `json:"slug"`
+	SourceSha256   *string                      `json:"source_sha256,omitempty"`
 	Status         FunctionResponseOutputStatus `json:"status"`
 	UpdatedAt      int64                        `json:"updated_at"`
 	VerifyJwt      *bool                        `json:"verify_jwt,omitempty"`
@@ -6863,6 +6902,7 @@ type FunctionSlugResponseOutput struct {
 	ImportMapPath  *string                          `json:"import_map_path,omitempty"`
 	Name           string                           `json:"name"`
 	Slug           string                           `json:"slug"`
+	SourceSha256   *string                          `json:"source_sha256,omitempty"`
 	Status         FunctionSlugResponseOutputStatus `json:"status"`
 	UpdatedAt      int64                            `json:"updated_at"`
 	VerifyJwt      *bool                            `json:"verify_jwt,omitempty"`
@@ -7821,7 +7861,11 @@ type ProjectUpgradeEligibilityResponseOutputValidationErrors8Type string
 
 // ProjectUpgradeEligibilityResponseOutputValidationErrors9 defines model for ProjectUpgradeEligibilityResponseOutput.ValidationErrors.9.
 type ProjectUpgradeEligibilityResponseOutputValidationErrors9 struct {
-	Type ProjectUpgradeEligibilityResponseOutputValidationErrors9Type `json:"type"`
+	ColumnName string                                                       `json:"column_name"`
+	SchemaName string                                                       `json:"schema_name"`
+	TableName  string                                                       `json:"table_name"`
+	Type       ProjectUpgradeEligibilityResponseOutputValidationErrors9Type `json:"type"`
+	TypeName   string                                                       `json:"type_name"`
 }
 
 // ProjectUpgradeEligibilityResponseOutputValidationErrors9Type defines model for ProjectUpgradeEligibilityResponseOutput.ValidationErrors.9.Type.
@@ -7834,6 +7878,14 @@ type ProjectUpgradeEligibilityResponseOutputValidationErrors10 struct {
 
 // ProjectUpgradeEligibilityResponseOutputValidationErrors10Type defines model for ProjectUpgradeEligibilityResponseOutput.ValidationErrors.10.Type.
 type ProjectUpgradeEligibilityResponseOutputValidationErrors10Type string
+
+// ProjectUpgradeEligibilityResponseOutputValidationErrors11 defines model for ProjectUpgradeEligibilityResponseOutput.ValidationErrors.11.
+type ProjectUpgradeEligibilityResponseOutputValidationErrors11 struct {
+	Type ProjectUpgradeEligibilityResponseOutputValidationErrors11Type `json:"type"`
+}
+
+// ProjectUpgradeEligibilityResponseOutputValidationErrors11Type defines model for ProjectUpgradeEligibilityResponseOutput.ValidationErrors.11.Type.
+type ProjectUpgradeEligibilityResponseOutputValidationErrors11Type string
 
 // ProjectUpgradeEligibilityResponseOutput_ValidationErrors_Item defines model for ProjectUpgradeEligibilityResponse_Output.validation_errors.Item.
 type ProjectUpgradeEligibilityResponseOutput_ValidationErrors_Item struct {
@@ -8230,6 +8282,8 @@ type SupavisorConfigResponseOutputPoolMode string
 
 // ThirdPartyAuthOutput defines model for ThirdPartyAuth_Output.
 type ThirdPartyAuthOutput struct {
+	// CustomJwks Deprecated: has no effect. Signing keys are only resolved from `jwks_url` or `oidc_issuer_url`.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	CustomJwks    interface{}        `json:"custom_jwks,omitempty"`
 	Id            openapi_types.UUID `json:"id"`
 	InsertedAt    string             `json:"inserted_at"`
@@ -8781,14 +8835,7 @@ type UpdateRealtimeConfigBody struct {
 // UpdateRunStatusBody Example: {"api_errors":[{"method":"PUT","path":"/v1/projects/abcdefghijklmnopqrst/config/auth","status_code":503,"step":"configure"}],"clone":"RUNNING","configure":"RUNNING","deploy":"CREATED","migrate":"RUNNING"}
 type UpdateRunStatusBody struct {
 	// ApiErrors Management API errors of the run so far. For each step whose status is in the request, these replace its stored errors, or clear them if none are listed. Errors of a step without a status in the request are ignored.
-	ApiErrors *[]struct {
-		Method string `json:"method"`
-		Path   string `json:"path"`
-
-		// StatusCode HTTP status code of the response, or 0 if the request timed out
-		StatusCode int                              `json:"status_code"`
-		Step       UpdateRunStatusBodyApiErrorsStep `json:"step"`
-	} `json:"api_errors,omitempty"`
+	ApiErrors *[]ActionRunApiError          `json:"api_errors,omitempty"`
 	Clone     *UpdateRunStatusBodyClone     `json:"clone,omitempty"`
 	Configure *UpdateRunStatusBodyConfigure `json:"configure,omitempty"`
 	Deploy    *UpdateRunStatusBodyDeploy    `json:"deploy,omitempty"`
@@ -8797,9 +8844,6 @@ type UpdateRunStatusBody struct {
 	Pull      *UpdateRunStatusBodyPull      `json:"pull,omitempty"`
 	Seed      *UpdateRunStatusBodySeed      `json:"seed,omitempty"`
 }
-
-// UpdateRunStatusBodyApiErrorsStep defines model for UpdateRunStatusBody.ApiErrors.Step.
-type UpdateRunStatusBodyApiErrorsStep string
 
 // UpdateRunStatusBodyClone defines model for UpdateRunStatusBody.Clone.
 type UpdateRunStatusBodyClone string
@@ -9271,9 +9315,9 @@ type V1PostgrestConfigResponseOutput struct {
 
 // V1ProfileResponseOutput defines model for V1ProfileResponse_Output.
 type V1ProfileResponseOutput struct {
-	GotrueId     string `json:"gotrue_id"`
-	PrimaryEmail string `json:"primary_email"`
-	Username     string `json:"username"`
+	GotrueId     string  `json:"gotrue_id"`
+	PrimaryEmail *string `json:"primary_email"`
+	Username     string  `json:"username"`
 }
 
 // V1ProjectAdvisorsResponseOutput defines model for V1ProjectAdvisorsResponse_Output.
@@ -9791,6 +9835,12 @@ type V1GetProjectLogsParams struct {
 	IsoTimestampEnd   *time.Time `form:"iso_timestamp_end,omitempty" json:"iso_timestamp_end,omitempty"`
 }
 
+// V1ScrapeProjectMetricsParams defines parameters for V1ScrapeProjectMetrics.
+type V1ScrapeProjectMetricsParams struct {
+	// InstanceId Identifier of the instance to scrape, either the project ref/primary database identifier or a read replica identifier. Defaults to the project ref.
+	InstanceId *string `form:"instance_id,omitempty" json:"instance_id,omitempty"`
+}
+
 // V1GetProjectUsageApiCountParams defines parameters for V1GetProjectUsageApiCount.
 type V1GetProjectUsageApiCountParams struct {
 	Interval *V1GetProjectUsageApiCountParamsInterval `form:"interval,omitempty" json:"interval,omitempty"`
@@ -9914,6 +9964,7 @@ type V1CreateAFunctionParams struct {
 	ImportMap      *string `form:"import_map,omitempty" json:"import_map,omitempty"`
 	EntrypointPath *string `form:"entrypoint_path,omitempty" json:"entrypoint_path,omitempty"`
 	ImportMapPath  *string `form:"import_map_path,omitempty" json:"import_map_path,omitempty"`
+	SourceSha256   *string `form:"source_sha256,omitempty" json:"source_sha256,omitempty"`
 	EzbrSha256     *string `form:"ezbr_sha256,omitempty" json:"ezbr_sha256,omitempty"`
 }
 
@@ -9921,6 +9972,13 @@ type V1CreateAFunctionParams struct {
 type V1DeployAFunctionParams struct {
 	Slug       *string `form:"slug,omitempty" json:"slug,omitempty"`
 	BundleOnly *string `form:"bundleOnly,omitempty" json:"bundleOnly,omitempty"`
+
+	// ForceBundle forces bundle generation regardless of source changes
+	//
+	// Truthy values: `true`, `1`, `yes`, `on`, `y`, `enabled`
+	//
+	// Falsy values: `false`, `0`, `no`, `off`, `n`, `disabled`
+	ForceBundle *string `form:"forceBundle,omitempty" json:"forceBundle,omitempty"`
 }
 
 // V1UpdateAFunctionParams defines parameters for V1UpdateAFunction.
@@ -9931,6 +9989,7 @@ type V1UpdateAFunctionParams struct {
 	ImportMap      *string `form:"import_map,omitempty" json:"import_map,omitempty"`
 	EntrypointPath *string `form:"entrypoint_path,omitempty" json:"entrypoint_path,omitempty"`
 	ImportMapPath  *string `form:"import_map_path,omitempty" json:"import_map_path,omitempty"`
+	SourceSha256   *string `form:"source_sha256,omitempty" json:"source_sha256,omitempty"`
 	EzbrSha256     *string `form:"ezbr_sha256,omitempty" json:"ezbr_sha256,omitempty"`
 }
 
@@ -12265,6 +12324,32 @@ func (t *ProjectUpgradeEligibilityResponseOutput_ValidationErrors_Item) FromProj
 
 // MergeProjectUpgradeEligibilityResponseOutputValidationErrors10 performs a merge with any union data inside the ProjectUpgradeEligibilityResponseOutput_ValidationErrors_Item, using the provided ProjectUpgradeEligibilityResponseOutputValidationErrors10
 func (t *ProjectUpgradeEligibilityResponseOutput_ValidationErrors_Item) MergeProjectUpgradeEligibilityResponseOutputValidationErrors10(v ProjectUpgradeEligibilityResponseOutputValidationErrors10) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsProjectUpgradeEligibilityResponseOutputValidationErrors11 returns the union data inside the ProjectUpgradeEligibilityResponseOutput_ValidationErrors_Item as a ProjectUpgradeEligibilityResponseOutputValidationErrors11
+func (t ProjectUpgradeEligibilityResponseOutput_ValidationErrors_Item) AsProjectUpgradeEligibilityResponseOutputValidationErrors11() (ProjectUpgradeEligibilityResponseOutputValidationErrors11, error) {
+	var body ProjectUpgradeEligibilityResponseOutputValidationErrors11
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromProjectUpgradeEligibilityResponseOutputValidationErrors11 overwrites any union data inside the ProjectUpgradeEligibilityResponseOutput_ValidationErrors_Item as the provided ProjectUpgradeEligibilityResponseOutputValidationErrors11
+func (t *ProjectUpgradeEligibilityResponseOutput_ValidationErrors_Item) FromProjectUpgradeEligibilityResponseOutputValidationErrors11(v ProjectUpgradeEligibilityResponseOutputValidationErrors11) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeProjectUpgradeEligibilityResponseOutputValidationErrors11 performs a merge with any union data inside the ProjectUpgradeEligibilityResponseOutput_ValidationErrors_Item, using the provided ProjectUpgradeEligibilityResponseOutputValidationErrors11
+func (t *ProjectUpgradeEligibilityResponseOutput_ValidationErrors_Item) MergeProjectUpgradeEligibilityResponseOutputValidationErrors11(v ProjectUpgradeEligibilityResponseOutputValidationErrors11) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err

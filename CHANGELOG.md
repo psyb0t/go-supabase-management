@@ -2,6 +2,17 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.7.0, 2026-12-14
+
+- Breaking: `V1ScrapeProjectMetrics` now takes a `*V1ScrapeProjectMetricsParams` argument on `ClientInterface`, `Client`, `ClientWithResponsesInterface` and `ClientWithResponses` (`V1ScrapeProjectMetricsWithResponse`). `NewV1ScrapeProjectMetricsRequest` takes it as a third argument. The new type has an optional `InstanceId` (`*string`, `instance_id`) to scrape a read replica.
+- Breaking: `UpdateRunStatusBody.ApiErrors` is now `*[]ActionRunApiError`. Added `ActionRunApiError`, `ActionRunApiErrorStep` and its values `ActionRunApiErrorStepClone`, `ActionRunApiErrorStepConfigure`, `ActionRunApiErrorStepDeploy`, `ActionRunApiErrorStepHealth`, `ActionRunApiErrorStepMigrate`, `ActionRunApiErrorStepPull` and `ActionRunApiErrorStepSeed`. Removed `UpdateRunStatusBodyApiErrorsStep` and its seven values.
+- Breaking: `V1ProfileResponseOutput.PrimaryEmail` changed from `string` to `*string`.
+- Breaking: removed `ProjectUpgradeEligibilityResponseOutputValidationErrors10TypeProjectHibernating` and `ProjectUpgradeEligibilityResponseOutputValidationErrors9TypeX86Architecture`. Added `ProjectUpgradeEligibilityResponseOutputValidationErrors10TypeX86Architecture`, the variant `ProjectUpgradeEligibilityResponseOutputValidationErrors11` with `ProjectUpgradeEligibilityResponseOutputValidationErrors11Type` and `ProjectUpgradeEligibilityResponseOutputValidationErrors11TypeProjectHibernating`, plus the union methods `AsProjectUpgradeEligibilityResponseOutputValidationErrors11`, `FromProjectUpgradeEligibilityResponseOutputValidationErrors11` and `MergeProjectUpgradeEligibilityResponseOutputValidationErrors11`.
+- Added `ColumnName`, `SchemaName`, `TableName` and `TypeName` to `ProjectUpgradeEligibilityResponseOutputValidationErrors9`, and the type value `ProjectUpgradeEligibilityResponseOutputValidationErrors9TypeTableUsingAclitemType`.
+- Added `SourceSha256` (`*string`, `source_sha256`) to `DeployFunctionResponseOutput`, `FunctionResponseOutput`, `FunctionSlugResponseOutput`, `V1CreateAFunctionParams` and `V1UpdateAFunctionParams`. The `Functions` items of `BulkUpdateFunctionResponseOutput` gain it too, so code that builds that anonymous struct by hand must add the field.
+- Added `ForceBundle` to `V1DeployAFunctionParams`.
+- Added the region provider values `RegionsInfoV1OutputAllSpecificProviderAWSSPARK` and `RegionsInfoV1OutputRecommendationsSpecificProviderAWSSPARK`.
+
 ## v0.6.3, 2026-12-11
 
 - Raised the `go` directive in `go.mod` from 1.26.11 to 1.26.12. The release fixes three standard library vulnerabilities, including GO-2026-7049 in `net/http`.

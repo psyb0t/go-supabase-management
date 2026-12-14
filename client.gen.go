@@ -518,10 +518,53 @@ type ClientInterface interface {
 
 	// V1ScrapeProjectMetrics Scrape a project's metrics
 	//
-	// Prometheus scrape endpoint. Returns metrics of a customer project in the Prometheus open exposition format.
+	// This Prometheus scrape endpoint returns the metrics of a project in the Prometheus or OpenMetrics text format. It accepts a Management API access token.
+	//
+	// Use a scoped access token with **Logs** set to **Read only**. By default, this endpoint accepts up to 10 requests per minute for each user and project. All the scrape jobs that use your tokens for the same project share this limit, so keep the scrapes of one project at 10 requests per minute or fewer.
+	//
+	// Without `instance_id`, the response contains the metrics of the primary database. Set `instance_id` to the project ref for the primary database, or to the identifier of an active read replica of the project. Any other value returns a 404.
+	//
+	// The endpoint returns the full set of metrics on each request, so scrape once per minute.
+	//
+	// Example Prometheus scrape configuration:
+	//
+	// ```yaml
+	// scrape_configs:
+	//   - job_name: supabase
+	//     scrape_interval: 60s
+	//     scrape_timeout: 15s
+	//     scheme: https
+	//     metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/endpoints/metrics
+	//     authorization:
+	//       type: Bearer
+	//       credentials: 'YOUR_ACCESS_TOKEN'
+	//     static_configs:
+	//       - targets: ['api.supabase.com:443']
+	//   # To scrape a read replica, uncomment this job:
+	//   # - job_name: supabase-read-replica
+	//   #   scrape_interval: 60s
+	//   #   scrape_timeout: 15s
+	//   #   scheme: https
+	//   #   metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/endpoints/metrics
+	//   #   params:
+	//   #     instance_id: ['YOUR_READ_REPLICA_ID']
+	//   #   authorization:
+	//   #     type: Bearer
+	//   #     credentials: 'YOUR_ACCESS_TOKEN'
+	//   #   static_configs:
+	//   #     - targets: ['api.supabase.com:443']
+	// ```
+	//
+	// Replace `YOUR_PROJECT_REF` with your project ref, and `YOUR_ACCESS_TOKEN` with your token.
+	//
+	// The request to the project times out after 10 seconds, so set `scrape_timeout` to more than 10 seconds.
+	//
+	// To scrape a read replica, uncomment the `supabase-read-replica` job and replace `YOUR_READ_REPLICA_ID` with the identifier of the read replica. The job sends it as the `instance_id` query parameter.
+	//
+	// For setup guides and dashboards, see the [Metrics API documentation](https://supabase.com/docs/guides/observability/metrics).
 	//
 	// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/metrics (the `V1ScrapeProjectMetrics` operationId).
-	V1ScrapeProjectMetrics(ctx context.Context, ref string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	V1ScrapeProjectMetrics(ctx context.Context, ref string, params *V1ScrapeProjectMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// V1GetProjectUsageApiCount Gets project's usage api counts
 	//
@@ -1470,18 +1513,10 @@ type ClientInterface interface {
 
 	// V1GetJitAccessConfig Get project's temporary access configuration.
 	//
-	// This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
-	//
-	// This endpoint is currently in its **Beta** stage.
-	//
 	// Corresponds with GET /v1/projects/{ref}/jit-access (the `V1GetJitAccessConfig` operationId).
 	V1GetJitAccessConfig(ctx context.Context, ref string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// V1UpdateJitAccessConfigWithBody Update project's temporary access configuration.
-	//
-	// This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
-	//
-	// This endpoint is currently in its **Beta** stage.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1489,10 +1524,6 @@ type ClientInterface interface {
 	V1UpdateJitAccessConfigWithBody(ctx context.Context, ref string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// V1UpdateJitAccessConfig Update project's temporary access configuration.
-	//
-	// This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
-	//
-	// This endpoint is currently in its **Beta** stage.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2858,11 +2889,55 @@ func (c *Client) V1GetProjectLogsAll(ctx context.Context, ref string, reqEditors
 
 // V1ScrapeProjectMetrics Scrape a project's metrics
 //
-// Prometheus scrape endpoint. Returns metrics of a customer project in the Prometheus open exposition format.
+// This Prometheus scrape endpoint returns the metrics of a project in the Prometheus or OpenMetrics text format. It accepts a Management API access token.
+//
+// Use a scoped access token with **Logs** set to **Read only**. By default, this endpoint accepts up to 10 requests per minute for each user and project. All the scrape jobs that use your tokens for the same project share this limit, so keep the scrapes of one project at 10 requests per minute or fewer.
+//
+// Without `instance_id`, the response contains the metrics of the primary database. Set `instance_id` to the project ref for the primary database, or to the identifier of an active read replica of the project. Any other value returns a 404.
+//
+// The endpoint returns the full set of metrics on each request, so scrape once per minute.
+//
+// Example Prometheus scrape configuration:
+//
+// ```yaml
+// scrape_configs:
+//   - job_name: supabase
+//     scrape_interval: 60s
+//     scrape_timeout: 15s
+//     scheme: https
+//     metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/endpoints/metrics
+//     authorization:
+//     type: Bearer
+//     credentials: 'YOUR_ACCESS_TOKEN'
+//     static_configs:
+//   - targets: ['api.supabase.com:443']
+//     # To scrape a read replica, uncomment this job:
+//     # - job_name: supabase-read-replica
+//     #   scrape_interval: 60s
+//     #   scrape_timeout: 15s
+//     #   scheme: https
+//     #   metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/endpoints/metrics
+//     #   params:
+//     #     instance_id: ['YOUR_READ_REPLICA_ID']
+//     #   authorization:
+//     #     type: Bearer
+//     #     credentials: 'YOUR_ACCESS_TOKEN'
+//     #   static_configs:
+//     #     - targets: ['api.supabase.com:443']
+//
+// ```
+//
+// Replace `YOUR_PROJECT_REF` with your project ref, and `YOUR_ACCESS_TOKEN` with your token.
+//
+// The request to the project times out after 10 seconds, so set `scrape_timeout` to more than 10 seconds.
+//
+// To scrape a read replica, uncomment the `supabase-read-replica` job and replace `YOUR_READ_REPLICA_ID` with the identifier of the read replica. The job sends it as the `instance_id` query parameter.
+//
+// For setup guides and dashboards, see the [Metrics API documentation](https://supabase.com/docs/guides/observability/metrics).
 //
 // Corresponds with GET /v1/projects/{ref}/analytics/endpoints/metrics (the `V1ScrapeProjectMetrics` operationId).
-func (c *Client) V1ScrapeProjectMetrics(ctx context.Context, ref string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewV1ScrapeProjectMetricsRequest(c.Server, ref)
+func (c *Client) V1ScrapeProjectMetrics(ctx context.Context, ref string, params *V1ScrapeProjectMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewV1ScrapeProjectMetricsRequest(c.Server, ref, params)
 	if err != nil {
 		return nil, err
 	}
@@ -5148,10 +5223,6 @@ func (c *Client) V1GetServicesHealth(ctx context.Context, ref string, params *V1
 
 // V1GetJitAccessConfig Get project's temporary access configuration.
 //
-// This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
-//
-// This endpoint is currently in its **Beta** stage.
-//
 // Corresponds with GET /v1/projects/{ref}/jit-access (the `V1GetJitAccessConfig` operationId).
 func (c *Client) V1GetJitAccessConfig(ctx context.Context, ref string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewV1GetJitAccessConfigRequest(c.Server, ref)
@@ -5166,10 +5237,6 @@ func (c *Client) V1GetJitAccessConfig(ctx context.Context, ref string, reqEditor
 }
 
 // V1UpdateJitAccessConfigWithBody Update project's temporary access configuration.
-//
-// This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
-//
-// This endpoint is currently in its **Beta** stage.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5187,10 +5254,6 @@ func (c *Client) V1UpdateJitAccessConfigWithBody(ctx context.Context, ref string
 }
 
 // V1UpdateJitAccessConfig Update project's temporary access configuration.
-//
-// This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
-//
-// This endpoint is currently in its **Beta** stage.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -8164,7 +8227,7 @@ func NewV1GetProjectLogsAllRequest(server string, ref string) (*http.Request, er
 }
 
 // NewV1ScrapeProjectMetricsRequest constructs an http.Request for the V1ScrapeProjectMetrics method
-func NewV1ScrapeProjectMetricsRequest(server string, ref string) (*http.Request, error) {
+func NewV1ScrapeProjectMetricsRequest(server string, ref string, params *V1ScrapeProjectMetricsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -8187,6 +8250,33 @@ func NewV1ScrapeProjectMetricsRequest(server string, ref string) (*http.Request,
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.InstanceId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "instance_id", *params.InstanceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -12234,6 +12324,18 @@ func NewV1CreateAFunctionRequestWithBody(server string, ref string, params *V1Cr
 
 		}
 
+		if params.SourceSha256 != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "source_sha256", *params.SourceSha256, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.EzbrSha256 != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "ezbr_sha256", *params.EzbrSha256, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
@@ -12359,6 +12461,18 @@ func NewV1DeployAFunctionRequestWithBody(server string, ref string, params *V1De
 		if params.BundleOnly != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "bundleOnly", *params.BundleOnly, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ForceBundle != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "forceBundle", *params.ForceBundle, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -12582,6 +12696,18 @@ func NewV1UpdateAFunctionRequestWithBody(server string, ref string, functionSlug
 		if params.ImportMapPath != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "import_map_path", *params.ImportMapPath, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SourceSha256 != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "source_sha256", *params.SourceSha256, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -14867,12 +14993,55 @@ type ClientWithResponsesInterface interface {
 
 	// V1ScrapeProjectMetricsWithResponse Scrape a project's metrics
 	//
-	// Prometheus scrape endpoint. Returns metrics of a customer project in the Prometheus open exposition format.
+	// This Prometheus scrape endpoint returns the metrics of a project in the Prometheus or OpenMetrics text format. It accepts a Management API access token.
+	//
+	// Use a scoped access token with **Logs** set to **Read only**. By default, this endpoint accepts up to 10 requests per minute for each user and project. All the scrape jobs that use your tokens for the same project share this limit, so keep the scrapes of one project at 10 requests per minute or fewer.
+	//
+	// Without `instance_id`, the response contains the metrics of the primary database. Set `instance_id` to the project ref for the primary database, or to the identifier of an active read replica of the project. Any other value returns a 404.
+	//
+	// The endpoint returns the full set of metrics on each request, so scrape once per minute.
+	//
+	// Example Prometheus scrape configuration:
+	//
+	// ```yaml
+	// scrape_configs:
+	//   - job_name: supabase
+	//     scrape_interval: 60s
+	//     scrape_timeout: 15s
+	//     scheme: https
+	//     metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/endpoints/metrics
+	//     authorization:
+	//       type: Bearer
+	//       credentials: 'YOUR_ACCESS_TOKEN'
+	//     static_configs:
+	//       - targets: ['api.supabase.com:443']
+	//   # To scrape a read replica, uncomment this job:
+	//   # - job_name: supabase-read-replica
+	//   #   scrape_interval: 60s
+	//   #   scrape_timeout: 15s
+	//   #   scheme: https
+	//   #   metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/endpoints/metrics
+	//   #   params:
+	//   #     instance_id: ['YOUR_READ_REPLICA_ID']
+	//   #   authorization:
+	//   #     type: Bearer
+	//   #     credentials: 'YOUR_ACCESS_TOKEN'
+	//   #   static_configs:
+	//   #     - targets: ['api.supabase.com:443']
+	// ```
+	//
+	// Replace `YOUR_PROJECT_REF` with your project ref, and `YOUR_ACCESS_TOKEN` with your token.
+	//
+	// The request to the project times out after 10 seconds, so set `scrape_timeout` to more than 10 seconds.
+	//
+	// To scrape a read replica, uncomment the `supabase-read-replica` job and replace `YOUR_READ_REPLICA_ID` with the identifier of the read replica. The job sends it as the `instance_id` query parameter.
+	//
+	// For setup guides and dashboards, see the [Metrics API documentation](https://supabase.com/docs/guides/observability/metrics).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/metrics (the `V1ScrapeProjectMetrics` operationId).
-	V1ScrapeProjectMetricsWithResponse(ctx context.Context, ref string, reqEditors ...RequestEditorFn) (*V1ScrapeProjectMetricsResponse, error)
+	V1ScrapeProjectMetricsWithResponse(ctx context.Context, ref string, params *V1ScrapeProjectMetricsParams, reqEditors ...RequestEditorFn) (*V1ScrapeProjectMetricsResponse, error)
 
 	// V1GetProjectUsageApiCountWithResponse Gets project's usage api counts
 	//
@@ -15941,10 +16110,6 @@ type ClientWithResponsesInterface interface {
 
 	// V1GetJitAccessConfigWithResponse Get project's temporary access configuration.
 	//
-	// This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
-	//
-	// This endpoint is currently in its **Beta** stage.
-	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/projects/{ref}/jit-access (the `V1GetJitAccessConfig` operationId).
@@ -15952,20 +16117,12 @@ type ClientWithResponsesInterface interface {
 
 	// V1UpdateJitAccessConfigWithBodyWithResponse Update project's temporary access configuration.
 	//
-	// This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
-	//
-	// This endpoint is currently in its **Beta** stage.
-	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /v1/projects/{ref}/jit-access (the `V1UpdateJitAccessConfig` operationId).
 	V1UpdateJitAccessConfigWithBodyWithResponse(ctx context.Context, ref string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*V1UpdateJitAccessConfigResponse, error)
 
 	// V1UpdateJitAccessConfigWithResponse Update project's temporary access configuration.
-	//
-	// This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
-	//
-	// This endpoint is currently in its **Beta** stage.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -24221,13 +24378,57 @@ func (c *ClientWithResponses) V1GetProjectLogsAllWithResponse(ctx context.Contex
 
 // V1ScrapeProjectMetricsWithResponse Scrape a project's metrics
 //
-// Prometheus scrape endpoint. Returns metrics of a customer project in the Prometheus open exposition format.
+// This Prometheus scrape endpoint returns the metrics of a project in the Prometheus or OpenMetrics text format. It accepts a Management API access token.
+//
+// Use a scoped access token with **Logs** set to **Read only**. By default, this endpoint accepts up to 10 requests per minute for each user and project. All the scrape jobs that use your tokens for the same project share this limit, so keep the scrapes of one project at 10 requests per minute or fewer.
+//
+// Without `instance_id`, the response contains the metrics of the primary database. Set `instance_id` to the project ref for the primary database, or to the identifier of an active read replica of the project. Any other value returns a 404.
+//
+// The endpoint returns the full set of metrics on each request, so scrape once per minute.
+//
+// Example Prometheus scrape configuration:
+//
+// ```yaml
+// scrape_configs:
+//   - job_name: supabase
+//     scrape_interval: 60s
+//     scrape_timeout: 15s
+//     scheme: https
+//     metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/endpoints/metrics
+//     authorization:
+//     type: Bearer
+//     credentials: 'YOUR_ACCESS_TOKEN'
+//     static_configs:
+//   - targets: ['api.supabase.com:443']
+//     # To scrape a read replica, uncomment this job:
+//     # - job_name: supabase-read-replica
+//     #   scrape_interval: 60s
+//     #   scrape_timeout: 15s
+//     #   scheme: https
+//     #   metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/endpoints/metrics
+//     #   params:
+//     #     instance_id: ['YOUR_READ_REPLICA_ID']
+//     #   authorization:
+//     #     type: Bearer
+//     #     credentials: 'YOUR_ACCESS_TOKEN'
+//     #   static_configs:
+//     #     - targets: ['api.supabase.com:443']
+//
+// ```
+//
+// Replace `YOUR_PROJECT_REF` with your project ref, and `YOUR_ACCESS_TOKEN` with your token.
+//
+// The request to the project times out after 10 seconds, so set `scrape_timeout` to more than 10 seconds.
+//
+// To scrape a read replica, uncomment the `supabase-read-replica` job and replace `YOUR_READ_REPLICA_ID` with the identifier of the read replica. The job sends it as the `instance_id` query parameter.
+//
+// For setup guides and dashboards, see the [Metrics API documentation](https://supabase.com/docs/guides/observability/metrics).
 //
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/projects/{ref}/analytics/endpoints/metrics (the `V1ScrapeProjectMetrics` operationId).
-func (c *ClientWithResponses) V1ScrapeProjectMetricsWithResponse(ctx context.Context, ref string, reqEditors ...RequestEditorFn) (*V1ScrapeProjectMetricsResponse, error) {
-	rsp, err := c.V1ScrapeProjectMetrics(ctx, ref, reqEditors...)
+func (c *ClientWithResponses) V1ScrapeProjectMetricsWithResponse(ctx context.Context, ref string, params *V1ScrapeProjectMetricsParams, reqEditors ...RequestEditorFn) (*V1ScrapeProjectMetricsResponse, error) {
+	rsp, err := c.V1ScrapeProjectMetrics(ctx, ref, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -26098,10 +26299,6 @@ func (c *ClientWithResponses) V1GetServicesHealthWithResponse(ctx context.Contex
 
 // V1GetJitAccessConfigWithResponse Get project's temporary access configuration.
 //
-// This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
-//
-// This endpoint is currently in its **Beta** stage.
-//
 // Returns a wrapper object for the known response body format(s).
 //
 // Corresponds with GET /v1/projects/{ref}/jit-access (the `V1GetJitAccessConfig` operationId).
@@ -26115,10 +26312,6 @@ func (c *ClientWithResponses) V1GetJitAccessConfigWithResponse(ctx context.Conte
 
 // V1UpdateJitAccessConfigWithBodyWithResponse Update project's temporary access configuration.
 //
-// This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
-//
-// This endpoint is currently in its **Beta** stage.
-//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with PUT /v1/projects/{ref}/jit-access (the `V1UpdateJitAccessConfig` operationId).
@@ -26131,10 +26324,6 @@ func (c *ClientWithResponses) V1UpdateJitAccessConfigWithBodyWithResponse(ctx co
 }
 
 // V1UpdateJitAccessConfigWithResponse Update project's temporary access configuration.
-//
-// This is an **experimental** endpoint. It is subject to change or removal in future versions. Use it with caution, as it may not remain supported or stable.
-//
-// This endpoint is currently in its **Beta** stage.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
