@@ -1654,6 +1654,28 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/projects/{ref}/network-restrictions/review (the `V1ReviewNetworkRestrictions` operationId).
 	V1ReviewNetworkRestrictions(ctx context.Context, ref string, body V1ReviewNetworkRestrictionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// V1ExchangeProjectTokenWithBody Exchange a workload token for a short-lived project JWT
+	//
+	// RFC 8693 token exchange (`urn:ietf:params:oauth:grant-type:token-exchange`). Trades a Vercel Integrations OIDC token for a short-lived JWT signed with the project key, which project services such as Auth admin and Edge Functions accept. Needs no client credentials: the subject token is the credential. Use `/v1/oauth/token` for Management API tokens.
+	//
+	// This endpoint is currently in its **Beta** stage.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/projects/{ref}/oauth/token (the `V1ExchangeProjectToken` operationId).
+	V1ExchangeProjectTokenWithBody(ctx context.Context, ref string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// V1ExchangeProjectTokenWithFormdataBody Exchange a workload token for a short-lived project JWT
+	//
+	// RFC 8693 token exchange (`urn:ietf:params:oauth:grant-type:token-exchange`). Trades a Vercel Integrations OIDC token for a short-lived JWT signed with the project key, which project services such as Auth admin and Edge Functions accept. Needs no client credentials: the subject token is the credential. Use `/v1/oauth/token` for Management API tokens.
+	//
+	// This endpoint is currently in its **Beta** stage.
+	//
+	// Takes a body of the `application/x-www-form-urlencoded` content type.
+	//
+	// Corresponds with POST /v1/projects/{ref}/oauth/token (the `V1ExchangeProjectToken` operationId).
+	V1ExchangeProjectTokenWithFormdataBody(ctx context.Context, ref string, body V1ExchangeProjectTokenFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// V1PauseAProject Pauses the given project
 	//
 	// Corresponds with POST /v1/projects/{ref}/pause (the `V1PauseAProject` operationId).
@@ -5512,6 +5534,48 @@ func (c *Client) V1ReviewNetworkRestrictionsWithBody(ctx context.Context, ref st
 // Corresponds with POST /v1/projects/{ref}/network-restrictions/review (the `V1ReviewNetworkRestrictions` operationId).
 func (c *Client) V1ReviewNetworkRestrictions(ctx context.Context, ref string, body V1ReviewNetworkRestrictionsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewV1ReviewNetworkRestrictionsRequest(c.Server, ref, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// V1ExchangeProjectTokenWithBody Exchange a workload token for a short-lived project JWT
+//
+// RFC 8693 token exchange (`urn:ietf:params:oauth:grant-type:token-exchange`). Trades a Vercel Integrations OIDC token for a short-lived JWT signed with the project key, which project services such as Auth admin and Edge Functions accept. Needs no client credentials: the subject token is the credential. Use `/v1/oauth/token` for Management API tokens.
+//
+// This endpoint is currently in its **Beta** stage.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/projects/{ref}/oauth/token (the `V1ExchangeProjectToken` operationId).
+func (c *Client) V1ExchangeProjectTokenWithBody(ctx context.Context, ref string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewV1ExchangeProjectTokenRequestWithBody(c.Server, ref, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// V1ExchangeProjectTokenWithFormdataBody Exchange a workload token for a short-lived project JWT
+//
+// RFC 8693 token exchange (`urn:ietf:params:oauth:grant-type:token-exchange`). Trades a Vercel Integrations OIDC token for a short-lived JWT signed with the project key, which project services such as Auth admin and Edge Functions accept. Needs no client credentials: the subject token is the credential. Use `/v1/oauth/token` for Management API tokens.
+//
+// This endpoint is currently in its **Beta** stage.
+//
+// Takes a body of the `application/x-www-form-urlencoded` content type.
+//
+// Corresponds with POST /v1/projects/{ref}/oauth/token (the `V1ExchangeProjectToken` operationId).
+func (c *Client) V1ExchangeProjectTokenWithFormdataBody(ctx context.Context, ref string, body V1ExchangeProjectTokenFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewV1ExchangeProjectTokenRequestWithFormdataBody(c.Server, ref, body)
 	if err != nil {
 		return nil, err
 	}
@@ -13330,6 +13394,53 @@ func NewV1ReviewNetworkRestrictionsRequestWithBody(server string, ref string, co
 	return req, nil
 }
 
+// NewV1ExchangeProjectTokenRequestWithFormdataBody calls the generic V1ExchangeProjectToken builder with application/x-www-form-urlencoded body
+func NewV1ExchangeProjectTokenRequestWithFormdataBody(server string, ref string, body V1ExchangeProjectTokenFormdataRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	bodyStr, err := runtime.MarshalForm(body, nil)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = strings.NewReader(bodyStr.Encode())
+	return NewV1ExchangeProjectTokenRequestWithBody(server, ref, "application/x-www-form-urlencoded", bodyReader)
+}
+
+// NewV1ExchangeProjectTokenRequestWithBody constructs an http.Request for the V1ExchangeProjectToken method, with any body, and a specified content type
+func NewV1ExchangeProjectTokenRequestWithBody(server string, ref string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "ref", ref, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/projects/%s/oauth/token", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewV1PauseAProjectRequest constructs an http.Request for the V1PauseAProject method
 func NewV1PauseAProjectRequest(server string, ref string) (*http.Request, error) {
 	var err error
@@ -16360,6 +16471,28 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/projects/{ref}/network-restrictions/review (the `V1ReviewNetworkRestrictions` operationId).
 	V1ReviewNetworkRestrictionsWithResponse(ctx context.Context, ref string, body V1ReviewNetworkRestrictionsJSONRequestBody, reqEditors ...RequestEditorFn) (*V1ReviewNetworkRestrictionsResponse, error)
+
+	// V1ExchangeProjectTokenWithBodyWithResponse Exchange a workload token for a short-lived project JWT
+	//
+	// RFC 8693 token exchange (`urn:ietf:params:oauth:grant-type:token-exchange`). Trades a Vercel Integrations OIDC token for a short-lived JWT signed with the project key, which project services such as Auth admin and Edge Functions accept. Needs no client credentials: the subject token is the credential. Use `/v1/oauth/token` for Management API tokens.
+	//
+	// This endpoint is currently in its **Beta** stage.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/projects/{ref}/oauth/token (the `V1ExchangeProjectToken` operationId).
+	V1ExchangeProjectTokenWithBodyWithResponse(ctx context.Context, ref string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*V1ExchangeProjectTokenResponse, error)
+
+	// V1ExchangeProjectTokenWithFormdataBodyWithResponse Exchange a workload token for a short-lived project JWT
+	//
+	// RFC 8693 token exchange (`urn:ietf:params:oauth:grant-type:token-exchange`). Trades a Vercel Integrations OIDC token for a short-lived JWT signed with the project key, which project services such as Auth admin and Edge Functions accept. Needs no client credentials: the subject token is the credential. Use `/v1/oauth/token` for Management API tokens.
+	//
+	// This endpoint is currently in its **Beta** stage.
+	//
+	// Takes a body of the `application/x-www-form-urlencoded` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/projects/{ref}/oauth/token (the `V1ExchangeProjectToken` operationId).
+	V1ExchangeProjectTokenWithFormdataBodyWithResponse(ctx context.Context, ref string, body V1ExchangeProjectTokenFormdataRequestBody, reqEditors ...RequestEditorFn) (*V1ExchangeProjectTokenResponse, error)
 
 	// V1PauseAProjectWithResponse Pauses the given project
 	//
@@ -22594,6 +22727,47 @@ func (r V1ReviewNetworkRestrictionsResponse) ContentType() string {
 	return ""
 }
 
+type V1ExchangeProjectTokenResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ProjectOAuthTokenResponseOutput
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r V1ExchangeProjectTokenResponse) GetJSON200() *ProjectOAuthTokenResponseOutput {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r V1ExchangeProjectTokenResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r V1ExchangeProjectTokenResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r V1ExchangeProjectTokenResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r V1ExchangeProjectTokenResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type V1PauseAProjectResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -26683,6 +26857,40 @@ func (c *ClientWithResponses) V1ReviewNetworkRestrictionsWithResponse(ctx contex
 		return nil, err
 	}
 	return ParseV1ReviewNetworkRestrictionsResponse(rsp)
+}
+
+// V1ExchangeProjectTokenWithBodyWithResponse Exchange a workload token for a short-lived project JWT
+//
+// RFC 8693 token exchange (`urn:ietf:params:oauth:grant-type:token-exchange`). Trades a Vercel Integrations OIDC token for a short-lived JWT signed with the project key, which project services such as Auth admin and Edge Functions accept. Needs no client credentials: the subject token is the credential. Use `/v1/oauth/token` for Management API tokens.
+//
+// This endpoint is currently in its **Beta** stage.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/projects/{ref}/oauth/token (the `V1ExchangeProjectToken` operationId).
+func (c *ClientWithResponses) V1ExchangeProjectTokenWithBodyWithResponse(ctx context.Context, ref string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*V1ExchangeProjectTokenResponse, error) {
+	rsp, err := c.V1ExchangeProjectTokenWithBody(ctx, ref, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseV1ExchangeProjectTokenResponse(rsp)
+}
+
+// V1ExchangeProjectTokenWithFormdataBodyWithResponse Exchange a workload token for a short-lived project JWT
+//
+// RFC 8693 token exchange (`urn:ietf:params:oauth:grant-type:token-exchange`). Trades a Vercel Integrations OIDC token for a short-lived JWT signed with the project key, which project services such as Auth admin and Edge Functions accept. Needs no client credentials: the subject token is the credential. Use `/v1/oauth/token` for Management API tokens.
+//
+// This endpoint is currently in its **Beta** stage.
+//
+// Takes a body of the `application/x-www-form-urlencoded` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/projects/{ref}/oauth/token (the `V1ExchangeProjectToken` operationId).
+func (c *ClientWithResponses) V1ExchangeProjectTokenWithFormdataBodyWithResponse(ctx context.Context, ref string, body V1ExchangeProjectTokenFormdataRequestBody, reqEditors ...RequestEditorFn) (*V1ExchangeProjectTokenResponse, error) {
+	rsp, err := c.V1ExchangeProjectTokenWithFormdataBody(ctx, ref, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseV1ExchangeProjectTokenResponse(rsp)
 }
 
 // V1PauseAProjectWithResponse Pauses the given project
@@ -32142,6 +32350,41 @@ func ParseV1ReviewNetworkRestrictionsResponse(rsp *http.Response) (*V1ReviewNetw
 		break // No content-type
 
 	case rsp.StatusCode == 500:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseV1ExchangeProjectTokenResponse parses an HTTP response from a V1ExchangeProjectTokenWithResponse call
+func ParseV1ExchangeProjectTokenResponse(rsp *http.Response) (*V1ExchangeProjectTokenResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &V1ExchangeProjectTokenResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ProjectOAuthTokenResponseOutput
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case rsp.StatusCode == 401:
+		break // No content-type
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case rsp.StatusCode == 429:
 		break // No content-type
 
 	}

@@ -2639,6 +2639,36 @@ func (e PostgresConfigResponseOutputSessionReplicationRole) Valid() bool {
 	}
 }
 
+// Defines values for ProjectOAuthTokenResponseOutputIssuedTokenType.
+const (
+	ProjectOAuthTokenResponseOutputIssuedTokenTypeUrnIetfParamsOauthTokenTypeAccessToken ProjectOAuthTokenResponseOutputIssuedTokenType = "urn:ietf:params:oauth:token-type:access_token"
+)
+
+// Valid indicates whether the value is a known member of the ProjectOAuthTokenResponseOutputIssuedTokenType enum.
+func (e ProjectOAuthTokenResponseOutputIssuedTokenType) Valid() bool {
+	switch e {
+	case ProjectOAuthTokenResponseOutputIssuedTokenTypeUrnIetfParamsOauthTokenTypeAccessToken:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProjectOAuthTokenResponseOutputTokenType.
+const (
+	ProjectOAuthTokenResponseOutputTokenTypeBearer ProjectOAuthTokenResponseOutputTokenType = "Bearer"
+)
+
+// Valid indicates whether the value is a known member of the ProjectOAuthTokenResponseOutputTokenType enum.
+func (e ProjectOAuthTokenResponseOutputTokenType) Valid() bool {
+	switch e {
+	case ProjectOAuthTokenResponseOutputTokenTypeBearer:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ProjectUpgradeEligibilityResponseOutputCurrentAppVersionReleaseChannel.
 const (
 	ProjectUpgradeEligibilityResponseOutputCurrentAppVersionReleaseChannelAlpha     ProjectUpgradeEligibilityResponseOutputCurrentAppVersionReleaseChannel = "alpha"
@@ -7717,6 +7747,39 @@ type ProjectClaimTokenResponseOutput struct {
 	TokenAlias string             `json:"token_alias"`
 }
 
+// ProjectOAuthTokenBody Example: {"grant_type":"urn:ietf:params:oauth:grant-type:token-exchange","subject_token":"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.example.signature","subject_token_type":"urn:ietf:params:oauth:token-type:jwt"}
+type ProjectOAuthTokenBody struct {
+	// Audience When given, must equal the project ref in the path.
+	Audience *string `json:"audience,omitempty"`
+
+	// GrantType Must be urn:ietf:params:oauth:grant-type:token-exchange.
+	GrantType *string `json:"grant_type,omitempty"`
+
+	// RequestedTokenType Only urn:ietf:params:oauth:token-type:access_token is supported.
+	RequestedTokenType *string `json:"requested_token_type,omitempty"`
+
+	// SubjectToken Token to exchange. Beta - accepts Vercel Integrations OIDC tokens.
+	SubjectToken *string `json:"subject_token,omitempty"`
+
+	// SubjectTokenType Accepted values depend on the issuer. Vercel Integrations uses urn:ietf:params:oauth:token-type:jwt.
+	SubjectTokenType *string `json:"subject_token_type,omitempty"`
+}
+
+// ProjectOAuthTokenResponseOutput defines model for ProjectOAuthTokenResponse_Output.
+type ProjectOAuthTokenResponseOutput struct {
+	// AccessToken JWT signed with the project key.
+	AccessToken     string                                         `json:"access_token"`
+	ExpiresIn       int                                            `json:"expires_in"`
+	IssuedTokenType ProjectOAuthTokenResponseOutputIssuedTokenType `json:"issued_token_type"`
+	TokenType       ProjectOAuthTokenResponseOutputTokenType       `json:"token_type"`
+}
+
+// ProjectOAuthTokenResponseOutputIssuedTokenType defines model for ProjectOAuthTokenResponseOutput.IssuedTokenType.
+type ProjectOAuthTokenResponseOutputIssuedTokenType string
+
+// ProjectOAuthTokenResponseOutputTokenType defines model for ProjectOAuthTokenResponseOutput.TokenType.
+type ProjectOAuthTokenResponseOutputTokenType string
+
 // ProjectUpgradeEligibilityResponseOutput defines model for ProjectUpgradeEligibilityResponse_Output.
 type ProjectUpgradeEligibilityResponseOutput struct {
 	CurrentAppVersion               string                                                                 `json:"current_app_version"`
@@ -10242,6 +10305,9 @@ type V1UpdateNetworkRestrictionsJSONRequestBody = NetworkRestrictionsRequest
 
 // V1ReviewNetworkRestrictionsJSONRequestBody defines body for V1ReviewNetworkRestrictions for application/json ContentType.
 type V1ReviewNetworkRestrictionsJSONRequestBody = NetworkRestrictionsReviewRequest
+
+// V1ExchangeProjectTokenFormdataRequestBody defines body for V1ExchangeProjectToken for application/x-www-form-urlencoded ContentType.
+type V1ExchangeProjectTokenFormdataRequestBody = ProjectOAuthTokenBody
 
 // V1UpdatePgsodiumConfigJSONRequestBody defines body for V1UpdatePgsodiumConfig for application/json ContentType.
 type V1UpdatePgsodiumConfigJSONRequestBody = UpdatePgsodiumConfigBody

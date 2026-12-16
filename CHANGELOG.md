@@ -2,6 +2,14 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.9.0, 2026-12-16
+
+- Breaking: `ClientInterface` and `ClientWithResponsesInterface` gain `V1ExchangeProjectTokenWithBody`, `V1ExchangeProjectTokenWithFormdataBody`, `V1ExchangeProjectTokenWithBodyWithResponse` and `V1ExchangeProjectTokenWithFormdataBodyWithResponse`. Custom implementations of these interfaces must add them.
+- Added the token exchange endpoint `POST /v1/projects/{ref}/oauth/token` (beta, accepts Vercel Integrations OIDC tokens). `Client` and `ClientWithResponses` have the four new methods, with the helpers `NewV1ExchangeProjectTokenRequestWithBody`, `NewV1ExchangeProjectTokenRequestWithFormdataBody` and `ParseV1ExchangeProjectTokenResponse`.
+- Added `V1ExchangeProjectTokenResponse`, which decodes a 200 JSON body into `JSON200` (`*ProjectOAuthTokenResponseOutput`). Added the request body alias `V1ExchangeProjectTokenFormdataRequestBody`.
+- Added `ProjectOAuthTokenBody` with the optional fields `Audience`, `GrantType`, `RequestedTokenType`, `SubjectToken` and `SubjectTokenType`.
+- Added `ProjectOAuthTokenResponseOutput` with `AccessToken`, `ExpiresIn`, `IssuedTokenType` and `TokenType`, and the enums `ProjectOAuthTokenResponseOutputTokenType` (`ProjectOAuthTokenResponseOutputTokenTypeBearer`) and `ProjectOAuthTokenResponseOutputIssuedTokenType` (`ProjectOAuthTokenResponseOutputIssuedTokenTypeUrnIetfParamsOauthTokenTypeAccessToken`).
+
 ## v0.8.0, 2026-12-16
 
 - Breaking: `ClientInterface` and `ClientWithResponsesInterface` gain `V1ScrapeProjectMetricsLegacy` and `V1ScrapeProjectMetricsLegacyWithResponse`. Custom implementations of these interfaces must add them.
