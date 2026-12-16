@@ -2,6 +2,13 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.8.0, 2026-12-16
+
+- Breaking: `ClientInterface` and `ClientWithResponsesInterface` gain `V1ScrapeProjectMetricsLegacy` and `V1ScrapeProjectMetricsLegacyWithResponse`. Custom implementations of these interfaces must add them.
+- Breaking: `V1ScrapeProjectMetrics` now calls `GET /v1/projects/{ref}/analytics/metrics` instead of `/analytics/endpoints/metrics`. Its docs and the Prometheus `metrics_path` example use the new path.
+- Added `V1ScrapeProjectMetricsLegacy` on `Client` and `ClientWithResponses` (`V1ScrapeProjectMetricsLegacyWithResponse`), which keeps calling the old `/analytics/endpoints/metrics` path. Upstream marks it deprecated. Added `V1ScrapeProjectMetricsLegacyParams` with an optional `InstanceId`, `NewV1ScrapeProjectMetricsLegacyRequest`, `ParseV1ScrapeProjectMetricsLegacyResponse` and `V1ScrapeProjectMetricsLegacyResponse`.
+- Added `IdpHint` (`*string`, `idp_hint`) to `V1AuthorizeUserParams`.
+
 ## v0.7.0, 2026-12-14
 
 - Breaking: `V1ScrapeProjectMetrics` now takes a `*V1ScrapeProjectMetricsParams` argument on `ClientInterface`, `Client`, `ClientWithResponsesInterface` and `ClientWithResponses` (`V1ScrapeProjectMetricsWithResponse`). `NewV1ScrapeProjectMetricsRequest` takes it as a third argument. The new type has an optional `InstanceId` (`*string`, `instance_id`) to scrape a read replica.

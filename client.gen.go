@@ -516,6 +516,25 @@ type ClientInterface interface {
 	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	V1GetProjectLogsAll(ctx context.Context, ref string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// V1ScrapeProjectMetricsLegacy Scrape a project's metrics (deprecated path)
+	//
+	// This path is deprecated. Use `GET /v1/projects/{ref}/analytics/metrics` instead. Both paths return the same response and share one rate limit.
+	//
+	// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/metrics (the `V1ScrapeProjectMetricsLegacy` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	V1ScrapeProjectMetricsLegacy(ctx context.Context, ref string, params *V1ScrapeProjectMetricsLegacyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// V1GetProjectUsageApiCount Gets project's usage api counts
+	//
+	// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/usage.api-counts (the `V1GetProjectUsageApiCount` operationId).
+	V1GetProjectUsageApiCount(ctx context.Context, ref string, params *V1GetProjectUsageApiCountParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// V1GetProjectUsageRequestCount Gets project's usage api requests count
+	//
+	// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/usage.api-requests-count (the `V1GetProjectUsageRequestCount` operationId).
+	V1GetProjectUsageRequestCount(ctx context.Context, ref string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// V1ScrapeProjectMetrics Scrape a project's metrics
 	//
 	// This Prometheus scrape endpoint returns the metrics of a project in the Prometheus or OpenMetrics text format. It accepts a Management API access token.
@@ -534,7 +553,7 @@ type ClientInterface interface {
 	//     scrape_interval: 60s
 	//     scrape_timeout: 15s
 	//     scheme: https
-	//     metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/endpoints/metrics
+	//     metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/metrics
 	//     authorization:
 	//       type: Bearer
 	//       credentials: 'YOUR_ACCESS_TOKEN'
@@ -545,7 +564,7 @@ type ClientInterface interface {
 	//   #   scrape_interval: 60s
 	//   #   scrape_timeout: 15s
 	//   #   scheme: https
-	//   #   metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/endpoints/metrics
+	//   #   metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/metrics
 	//   #   params:
 	//   #     instance_id: ['YOUR_READ_REPLICA_ID']
 	//   #   authorization:
@@ -563,18 +582,8 @@ type ClientInterface interface {
 	//
 	// For setup guides and dashboards, see the [Metrics API documentation](https://supabase.com/docs/guides/observability/metrics).
 	//
-	// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/metrics (the `V1ScrapeProjectMetrics` operationId).
+	// Corresponds with GET /v1/projects/{ref}/analytics/metrics (the `V1ScrapeProjectMetrics` operationId).
 	V1ScrapeProjectMetrics(ctx context.Context, ref string, params *V1ScrapeProjectMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// V1GetProjectUsageApiCount Gets project's usage api counts
-	//
-	// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/usage.api-counts (the `V1GetProjectUsageApiCount` operationId).
-	V1GetProjectUsageApiCount(ctx context.Context, ref string, params *V1GetProjectUsageApiCountParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// V1GetProjectUsageRequestCount Gets project's usage api requests count
-	//
-	// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/usage.api-requests-count (the `V1GetProjectUsageRequestCount` operationId).
-	V1GetProjectUsageRequestCount(ctx context.Context, ref string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// V1GetProjectApiKeys Get project api keys
 	//
@@ -2887,57 +2896,14 @@ func (c *Client) V1GetProjectLogsAll(ctx context.Context, ref string, reqEditors
 	return c.Client.Do(req)
 }
 
-// V1ScrapeProjectMetrics Scrape a project's metrics
+// V1ScrapeProjectMetricsLegacy Scrape a project's metrics (deprecated path)
 //
-// This Prometheus scrape endpoint returns the metrics of a project in the Prometheus or OpenMetrics text format. It accepts a Management API access token.
+// This path is deprecated. Use `GET /v1/projects/{ref}/analytics/metrics` instead. Both paths return the same response and share one rate limit.
 //
-// Use a scoped access token with **Logs** set to **Read only**. By default, this endpoint accepts up to 10 requests per minute for each user and project. All the scrape jobs that use your tokens for the same project share this limit, so keep the scrapes of one project at 10 requests per minute or fewer.
-//
-// Without `instance_id`, the response contains the metrics of the primary database. Set `instance_id` to the project ref for the primary database, or to the identifier of an active read replica of the project. Any other value returns a 404.
-//
-// The endpoint returns the full set of metrics on each request, so scrape once per minute.
-//
-// Example Prometheus scrape configuration:
-//
-// ```yaml
-// scrape_configs:
-//   - job_name: supabase
-//     scrape_interval: 60s
-//     scrape_timeout: 15s
-//     scheme: https
-//     metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/endpoints/metrics
-//     authorization:
-//     type: Bearer
-//     credentials: 'YOUR_ACCESS_TOKEN'
-//     static_configs:
-//   - targets: ['api.supabase.com:443']
-//     # To scrape a read replica, uncomment this job:
-//     # - job_name: supabase-read-replica
-//     #   scrape_interval: 60s
-//     #   scrape_timeout: 15s
-//     #   scheme: https
-//     #   metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/endpoints/metrics
-//     #   params:
-//     #     instance_id: ['YOUR_READ_REPLICA_ID']
-//     #   authorization:
-//     #     type: Bearer
-//     #     credentials: 'YOUR_ACCESS_TOKEN'
-//     #   static_configs:
-//     #     - targets: ['api.supabase.com:443']
-//
-// ```
-//
-// Replace `YOUR_PROJECT_REF` with your project ref, and `YOUR_ACCESS_TOKEN` with your token.
-//
-// The request to the project times out after 10 seconds, so set `scrape_timeout` to more than 10 seconds.
-//
-// To scrape a read replica, uncomment the `supabase-read-replica` job and replace `YOUR_READ_REPLICA_ID` with the identifier of the read replica. The job sends it as the `instance_id` query parameter.
-//
-// For setup guides and dashboards, see the [Metrics API documentation](https://supabase.com/docs/guides/observability/metrics).
-//
-// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/metrics (the `V1ScrapeProjectMetrics` operationId).
-func (c *Client) V1ScrapeProjectMetrics(ctx context.Context, ref string, params *V1ScrapeProjectMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewV1ScrapeProjectMetricsRequest(c.Server, ref, params)
+// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/metrics (the `V1ScrapeProjectMetricsLegacy` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+func (c *Client) V1ScrapeProjectMetricsLegacy(ctx context.Context, ref string, params *V1ScrapeProjectMetricsLegacyParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewV1ScrapeProjectMetricsLegacyRequest(c.Server, ref, params)
 	if err != nil {
 		return nil, err
 	}
@@ -2968,6 +2934,67 @@ func (c *Client) V1GetProjectUsageApiCount(ctx context.Context, ref string, para
 // Corresponds with GET /v1/projects/{ref}/analytics/endpoints/usage.api-requests-count (the `V1GetProjectUsageRequestCount` operationId).
 func (c *Client) V1GetProjectUsageRequestCount(ctx context.Context, ref string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewV1GetProjectUsageRequestCountRequest(c.Server, ref)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// V1ScrapeProjectMetrics Scrape a project's metrics
+//
+// This Prometheus scrape endpoint returns the metrics of a project in the Prometheus or OpenMetrics text format. It accepts a Management API access token.
+//
+// Use a scoped access token with **Logs** set to **Read only**. By default, this endpoint accepts up to 10 requests per minute for each user and project. All the scrape jobs that use your tokens for the same project share this limit, so keep the scrapes of one project at 10 requests per minute or fewer.
+//
+// Without `instance_id`, the response contains the metrics of the primary database. Set `instance_id` to the project ref for the primary database, or to the identifier of an active read replica of the project. Any other value returns a 404.
+//
+// The endpoint returns the full set of metrics on each request, so scrape once per minute.
+//
+// Example Prometheus scrape configuration:
+//
+// ```yaml
+// scrape_configs:
+//   - job_name: supabase
+//     scrape_interval: 60s
+//     scrape_timeout: 15s
+//     scheme: https
+//     metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/metrics
+//     authorization:
+//     type: Bearer
+//     credentials: 'YOUR_ACCESS_TOKEN'
+//     static_configs:
+//   - targets: ['api.supabase.com:443']
+//     # To scrape a read replica, uncomment this job:
+//     # - job_name: supabase-read-replica
+//     #   scrape_interval: 60s
+//     #   scrape_timeout: 15s
+//     #   scheme: https
+//     #   metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/metrics
+//     #   params:
+//     #     instance_id: ['YOUR_READ_REPLICA_ID']
+//     #   authorization:
+//     #     type: Bearer
+//     #     credentials: 'YOUR_ACCESS_TOKEN'
+//     #   static_configs:
+//     #     - targets: ['api.supabase.com:443']
+//
+// ```
+//
+// Replace `YOUR_PROJECT_REF` with your project ref, and `YOUR_ACCESS_TOKEN` with your token.
+//
+// The request to the project times out after 10 seconds, so set `scrape_timeout` to more than 10 seconds.
+//
+// To scrape a read replica, uncomment the `supabase-read-replica` job and replace `YOUR_READ_REPLICA_ID` with the identifier of the read replica. The job sends it as the `instance_id` query parameter.
+//
+// For setup guides and dashboards, see the [Metrics API documentation](https://supabase.com/docs/guides/observability/metrics).
+//
+// Corresponds with GET /v1/projects/{ref}/analytics/metrics (the `V1ScrapeProjectMetrics` operationId).
+func (c *Client) V1ScrapeProjectMetrics(ctx context.Context, ref string, params *V1ScrapeProjectMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewV1ScrapeProjectMetricsRequest(c.Server, ref, params)
 	if err != nil {
 		return nil, err
 	}
@@ -6774,6 +6801,18 @@ func NewV1AuthorizeUserRequest(server string, params *V1AuthorizeUserParams) (*h
 
 		}
 
+		if params.IdpHint != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "idp_hint", *params.IdpHint, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Resource != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "resource", *params.Resource, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "uri"}); err != nil {
@@ -8226,8 +8265,8 @@ func NewV1GetProjectLogsAllRequest(server string, ref string) (*http.Request, er
 	return req, nil
 }
 
-// NewV1ScrapeProjectMetricsRequest constructs an http.Request for the V1ScrapeProjectMetrics method
-func NewV1ScrapeProjectMetricsRequest(server string, ref string, params *V1ScrapeProjectMetricsParams) (*http.Request, error) {
+// NewV1ScrapeProjectMetricsLegacyRequest constructs an http.Request for the V1ScrapeProjectMetricsLegacy method
+func NewV1ScrapeProjectMetricsLegacyRequest(server string, ref string, params *V1ScrapeProjectMetricsLegacyParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -8372,6 +8411,67 @@ func NewV1GetProjectUsageRequestCountRequest(server string, ref string) (*http.R
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewV1ScrapeProjectMetricsRequest constructs an http.Request for the V1ScrapeProjectMetrics method
+func NewV1ScrapeProjectMetricsRequest(server string, ref string, params *V1ScrapeProjectMetricsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "ref", ref, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/projects/%s/analytics/metrics", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.InstanceId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "instance_id", *params.InstanceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -14991,6 +15091,31 @@ type ClientWithResponsesInterface interface {
 	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	V1GetProjectLogsAllWithResponse(ctx context.Context, ref string, reqEditors ...RequestEditorFn) (*V1GetProjectLogsAllResponse, error)
 
+	// V1ScrapeProjectMetricsLegacyWithResponse Scrape a project's metrics (deprecated path)
+	//
+	// This path is deprecated. Use `GET /v1/projects/{ref}/analytics/metrics` instead. Both paths return the same response and share one rate limit.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/metrics (the `V1ScrapeProjectMetricsLegacy` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	V1ScrapeProjectMetricsLegacyWithResponse(ctx context.Context, ref string, params *V1ScrapeProjectMetricsLegacyParams, reqEditors ...RequestEditorFn) (*V1ScrapeProjectMetricsLegacyResponse, error)
+
+	// V1GetProjectUsageApiCountWithResponse Gets project's usage api counts
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/usage.api-counts (the `V1GetProjectUsageApiCount` operationId).
+	V1GetProjectUsageApiCountWithResponse(ctx context.Context, ref string, params *V1GetProjectUsageApiCountParams, reqEditors ...RequestEditorFn) (*V1GetProjectUsageApiCountResponse, error)
+
+	// V1GetProjectUsageRequestCountWithResponse Gets project's usage api requests count
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/usage.api-requests-count (the `V1GetProjectUsageRequestCount` operationId).
+	V1GetProjectUsageRequestCountWithResponse(ctx context.Context, ref string, reqEditors ...RequestEditorFn) (*V1GetProjectUsageRequestCountResponse, error)
+
 	// V1ScrapeProjectMetricsWithResponse Scrape a project's metrics
 	//
 	// This Prometheus scrape endpoint returns the metrics of a project in the Prometheus or OpenMetrics text format. It accepts a Management API access token.
@@ -15009,7 +15134,7 @@ type ClientWithResponsesInterface interface {
 	//     scrape_interval: 60s
 	//     scrape_timeout: 15s
 	//     scheme: https
-	//     metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/endpoints/metrics
+	//     metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/metrics
 	//     authorization:
 	//       type: Bearer
 	//       credentials: 'YOUR_ACCESS_TOKEN'
@@ -15020,7 +15145,7 @@ type ClientWithResponsesInterface interface {
 	//   #   scrape_interval: 60s
 	//   #   scrape_timeout: 15s
 	//   #   scheme: https
-	//   #   metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/endpoints/metrics
+	//   #   metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/metrics
 	//   #   params:
 	//   #     instance_id: ['YOUR_READ_REPLICA_ID']
 	//   #   authorization:
@@ -15040,22 +15165,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/metrics (the `V1ScrapeProjectMetrics` operationId).
+	// Corresponds with GET /v1/projects/{ref}/analytics/metrics (the `V1ScrapeProjectMetrics` operationId).
 	V1ScrapeProjectMetricsWithResponse(ctx context.Context, ref string, params *V1ScrapeProjectMetricsParams, reqEditors ...RequestEditorFn) (*V1ScrapeProjectMetricsResponse, error)
-
-	// V1GetProjectUsageApiCountWithResponse Gets project's usage api counts
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/usage.api-counts (the `V1GetProjectUsageApiCount` operationId).
-	V1GetProjectUsageApiCountWithResponse(ctx context.Context, ref string, params *V1GetProjectUsageApiCountParams, reqEditors ...RequestEditorFn) (*V1GetProjectUsageApiCountResponse, error)
-
-	// V1GetProjectUsageRequestCountWithResponse Gets project's usage api requests count
-	//
-	// Returns a wrapper object for the known response body format(s).
-	//
-	// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/usage.api-requests-count (the `V1GetProjectUsageRequestCount` operationId).
-	V1GetProjectUsageRequestCountWithResponse(ctx context.Context, ref string, reqEditors ...RequestEditorFn) (*V1GetProjectUsageRequestCountResponse, error)
 
 	// V1GetProjectApiKeysWithResponse Get project api keys
 	//
@@ -18139,18 +18250,18 @@ func (r V1GetProjectLogsAllResponse) ContentType() string {
 	return ""
 }
 
-type V1ScrapeProjectMetricsResponse struct {
+type V1ScrapeProjectMetricsLegacyResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 }
 
 // GetBody returns the raw response body bytes
-func (r V1ScrapeProjectMetricsResponse) GetBody() []byte {
+func (r V1ScrapeProjectMetricsLegacyResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r V1ScrapeProjectMetricsResponse) Status() string {
+func (r V1ScrapeProjectMetricsLegacyResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -18158,7 +18269,7 @@ func (r V1ScrapeProjectMetricsResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r V1ScrapeProjectMetricsResponse) StatusCode() int {
+func (r V1ScrapeProjectMetricsLegacyResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -18166,7 +18277,7 @@ func (r V1ScrapeProjectMetricsResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r V1ScrapeProjectMetricsResponse) ContentType() string {
+func (r V1ScrapeProjectMetricsLegacyResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -18249,6 +18360,40 @@ func (r V1GetProjectUsageRequestCountResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r V1GetProjectUsageRequestCountResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type V1ScrapeProjectMetricsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+}
+
+// GetBody returns the raw response body bytes
+func (r V1ScrapeProjectMetricsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r V1ScrapeProjectMetricsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r V1ScrapeProjectMetricsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r V1ScrapeProjectMetricsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -24376,63 +24521,21 @@ func (c *ClientWithResponses) V1GetProjectLogsAllWithResponse(ctx context.Contex
 	return ParseV1GetProjectLogsAllResponse(rsp)
 }
 
-// V1ScrapeProjectMetricsWithResponse Scrape a project's metrics
+// V1ScrapeProjectMetricsLegacyWithResponse Scrape a project's metrics (deprecated path)
 //
-// This Prometheus scrape endpoint returns the metrics of a project in the Prometheus or OpenMetrics text format. It accepts a Management API access token.
-//
-// Use a scoped access token with **Logs** set to **Read only**. By default, this endpoint accepts up to 10 requests per minute for each user and project. All the scrape jobs that use your tokens for the same project share this limit, so keep the scrapes of one project at 10 requests per minute or fewer.
-//
-// Without `instance_id`, the response contains the metrics of the primary database. Set `instance_id` to the project ref for the primary database, or to the identifier of an active read replica of the project. Any other value returns a 404.
-//
-// The endpoint returns the full set of metrics on each request, so scrape once per minute.
-//
-// Example Prometheus scrape configuration:
-//
-// ```yaml
-// scrape_configs:
-//   - job_name: supabase
-//     scrape_interval: 60s
-//     scrape_timeout: 15s
-//     scheme: https
-//     metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/endpoints/metrics
-//     authorization:
-//     type: Bearer
-//     credentials: 'YOUR_ACCESS_TOKEN'
-//     static_configs:
-//   - targets: ['api.supabase.com:443']
-//     # To scrape a read replica, uncomment this job:
-//     # - job_name: supabase-read-replica
-//     #   scrape_interval: 60s
-//     #   scrape_timeout: 15s
-//     #   scheme: https
-//     #   metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/endpoints/metrics
-//     #   params:
-//     #     instance_id: ['YOUR_READ_REPLICA_ID']
-//     #   authorization:
-//     #     type: Bearer
-//     #     credentials: 'YOUR_ACCESS_TOKEN'
-//     #   static_configs:
-//     #     - targets: ['api.supabase.com:443']
-//
-// ```
-//
-// Replace `YOUR_PROJECT_REF` with your project ref, and `YOUR_ACCESS_TOKEN` with your token.
-//
-// The request to the project times out after 10 seconds, so set `scrape_timeout` to more than 10 seconds.
-//
-// To scrape a read replica, uncomment the `supabase-read-replica` job and replace `YOUR_READ_REPLICA_ID` with the identifier of the read replica. The job sends it as the `instance_id` query parameter.
-//
-// For setup guides and dashboards, see the [Metrics API documentation](https://supabase.com/docs/guides/observability/metrics).
+// This path is deprecated. Use `GET /v1/projects/{ref}/analytics/metrics` instead. Both paths return the same response and share one rate limit.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/metrics (the `V1ScrapeProjectMetrics` operationId).
-func (c *ClientWithResponses) V1ScrapeProjectMetricsWithResponse(ctx context.Context, ref string, params *V1ScrapeProjectMetricsParams, reqEditors ...RequestEditorFn) (*V1ScrapeProjectMetricsResponse, error) {
-	rsp, err := c.V1ScrapeProjectMetrics(ctx, ref, params, reqEditors...)
+// Corresponds with GET /v1/projects/{ref}/analytics/endpoints/metrics (the `V1ScrapeProjectMetricsLegacy` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+func (c *ClientWithResponses) V1ScrapeProjectMetricsLegacyWithResponse(ctx context.Context, ref string, params *V1ScrapeProjectMetricsLegacyParams, reqEditors ...RequestEditorFn) (*V1ScrapeProjectMetricsLegacyResponse, error) {
+	rsp, err := c.V1ScrapeProjectMetricsLegacy(ctx, ref, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseV1ScrapeProjectMetricsResponse(rsp)
+	return ParseV1ScrapeProjectMetricsLegacyResponse(rsp)
 }
 
 // V1GetProjectUsageApiCountWithResponse Gets project's usage api counts
@@ -24459,6 +24562,65 @@ func (c *ClientWithResponses) V1GetProjectUsageRequestCountWithResponse(ctx cont
 		return nil, err
 	}
 	return ParseV1GetProjectUsageRequestCountResponse(rsp)
+}
+
+// V1ScrapeProjectMetricsWithResponse Scrape a project's metrics
+//
+// This Prometheus scrape endpoint returns the metrics of a project in the Prometheus or OpenMetrics text format. It accepts a Management API access token.
+//
+// Use a scoped access token with **Logs** set to **Read only**. By default, this endpoint accepts up to 10 requests per minute for each user and project. All the scrape jobs that use your tokens for the same project share this limit, so keep the scrapes of one project at 10 requests per minute or fewer.
+//
+// Without `instance_id`, the response contains the metrics of the primary database. Set `instance_id` to the project ref for the primary database, or to the identifier of an active read replica of the project. Any other value returns a 404.
+//
+// The endpoint returns the full set of metrics on each request, so scrape once per minute.
+//
+// Example Prometheus scrape configuration:
+//
+// ```yaml
+// scrape_configs:
+//   - job_name: supabase
+//     scrape_interval: 60s
+//     scrape_timeout: 15s
+//     scheme: https
+//     metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/metrics
+//     authorization:
+//     type: Bearer
+//     credentials: 'YOUR_ACCESS_TOKEN'
+//     static_configs:
+//   - targets: ['api.supabase.com:443']
+//     # To scrape a read replica, uncomment this job:
+//     # - job_name: supabase-read-replica
+//     #   scrape_interval: 60s
+//     #   scrape_timeout: 15s
+//     #   scheme: https
+//     #   metrics_path: /v1/projects/YOUR_PROJECT_REF/analytics/metrics
+//     #   params:
+//     #     instance_id: ['YOUR_READ_REPLICA_ID']
+//     #   authorization:
+//     #     type: Bearer
+//     #     credentials: 'YOUR_ACCESS_TOKEN'
+//     #   static_configs:
+//     #     - targets: ['api.supabase.com:443']
+//
+// ```
+//
+// Replace `YOUR_PROJECT_REF` with your project ref, and `YOUR_ACCESS_TOKEN` with your token.
+//
+// The request to the project times out after 10 seconds, so set `scrape_timeout` to more than 10 seconds.
+//
+// To scrape a read replica, uncomment the `supabase-read-replica` job and replace `YOUR_READ_REPLICA_ID` with the identifier of the read replica. The job sends it as the `instance_id` query parameter.
+//
+// For setup guides and dashboards, see the [Metrics API documentation](https://supabase.com/docs/guides/observability/metrics).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/projects/{ref}/analytics/metrics (the `V1ScrapeProjectMetrics` operationId).
+func (c *ClientWithResponses) V1ScrapeProjectMetricsWithResponse(ctx context.Context, ref string, params *V1ScrapeProjectMetricsParams, reqEditors ...RequestEditorFn) (*V1ScrapeProjectMetricsResponse, error) {
+	rsp, err := c.V1ScrapeProjectMetrics(ctx, ref, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseV1ScrapeProjectMetricsResponse(rsp)
 }
 
 // V1GetProjectApiKeysWithResponse Get project api keys
@@ -28366,15 +28528,15 @@ func ParseV1GetProjectLogsAllResponse(rsp *http.Response) (*V1GetProjectLogsAllR
 	return response, nil
 }
 
-// ParseV1ScrapeProjectMetricsResponse parses an HTTP response from a V1ScrapeProjectMetricsWithResponse call
-func ParseV1ScrapeProjectMetricsResponse(rsp *http.Response) (*V1ScrapeProjectMetricsResponse, error) {
+// ParseV1ScrapeProjectMetricsLegacyResponse parses an HTTP response from a V1ScrapeProjectMetricsLegacyWithResponse call
+func ParseV1ScrapeProjectMetricsLegacyResponse(rsp *http.Response) (*V1ScrapeProjectMetricsLegacyResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &V1ScrapeProjectMetricsResponse{
+	response := &V1ScrapeProjectMetricsLegacyResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -28453,6 +28615,22 @@ func ParseV1GetProjectUsageRequestCountResponse(rsp *http.Response) (*V1GetProje
 	case rsp.StatusCode == 500:
 		break // No content-type
 
+	}
+
+	return response, nil
+}
+
+// ParseV1ScrapeProjectMetricsResponse parses an HTTP response from a V1ScrapeProjectMetricsWithResponse call
+func ParseV1ScrapeProjectMetricsResponse(rsp *http.Response) (*V1ScrapeProjectMetricsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &V1ScrapeProjectMetricsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
 	}
 
 	return response, nil

@@ -9730,6 +9730,7 @@ type V1AuthorizeUserParams struct {
 	// ProjectRef Project ref
 	ProjectRef *string `form:"project_ref,omitempty" json:"project_ref,omitempty"`
 	TargetFlow *string `form:"target_flow,omitempty" json:"target_flow,omitempty"`
+	IdpHint    *string `form:"idp_hint,omitempty" json:"idp_hint,omitempty"`
 
 	// Resource Resource indicator for MCP (Model Context Protocol) clients
 	Resource *string `form:"resource,omitempty" json:"resource,omitempty"`
@@ -9835,8 +9836,8 @@ type V1GetProjectLogsParams struct {
 	IsoTimestampEnd   *time.Time `form:"iso_timestamp_end,omitempty" json:"iso_timestamp_end,omitempty"`
 }
 
-// V1ScrapeProjectMetricsParams defines parameters for V1ScrapeProjectMetrics.
-type V1ScrapeProjectMetricsParams struct {
+// V1ScrapeProjectMetricsLegacyParams defines parameters for V1ScrapeProjectMetricsLegacy.
+type V1ScrapeProjectMetricsLegacyParams struct {
 	// InstanceId Identifier of the instance to scrape, either the project ref/primary database identifier or a read replica identifier. Defaults to the project ref.
 	InstanceId *string `form:"instance_id,omitempty" json:"instance_id,omitempty"`
 }
@@ -9848,6 +9849,12 @@ type V1GetProjectUsageApiCountParams struct {
 
 // V1GetProjectUsageApiCountParamsInterval defines parameters for V1GetProjectUsageApiCount.
 type V1GetProjectUsageApiCountParamsInterval string
+
+// V1ScrapeProjectMetricsParams defines parameters for V1ScrapeProjectMetrics.
+type V1ScrapeProjectMetricsParams struct {
+	// InstanceId Identifier of the instance to scrape, either the project ref/primary database identifier or a read replica identifier. Defaults to the project ref.
+	InstanceId *string `form:"instance_id,omitempty" json:"instance_id,omitempty"`
+}
 
 // V1GetProjectApiKeysParams defines parameters for V1GetProjectApiKeys.
 type V1GetProjectApiKeysParams struct {
