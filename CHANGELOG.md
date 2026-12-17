@@ -2,6 +2,11 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.9.1, 2026-12-17
+
+- Regenerated the generated code (1 file changed, 3 insertions(+)).
+- `OrganizationProjectsResponseOutputProjectsDatabasesInfraComputeSizeSpark`: added.
+
 ## v0.9.0, 2026-12-16
 
 - Breaking: `ClientInterface` and `ClientWithResponsesInterface` gain `V1ExchangeProjectTokenWithBody`, `V1ExchangeProjectTokenWithFormdataBody`, `V1ExchangeProjectTokenWithBodyWithResponse` and `V1ExchangeProjectTokenWithFormdataBodyWithResponse`. Custom implementations of these interfaces must add them.

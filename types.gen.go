@@ -2423,6 +2423,7 @@ const (
 	OrganizationProjectsResponseOutputProjectsDatabasesInfraComputeSizeNano                     OrganizationProjectsResponseOutputProjectsDatabasesInfraComputeSize = "nano"
 	OrganizationProjectsResponseOutputProjectsDatabasesInfraComputeSizePico                     OrganizationProjectsResponseOutputProjectsDatabasesInfraComputeSize = "pico"
 	OrganizationProjectsResponseOutputProjectsDatabasesInfraComputeSizeSmall                    OrganizationProjectsResponseOutputProjectsDatabasesInfraComputeSize = "small"
+	OrganizationProjectsResponseOutputProjectsDatabasesInfraComputeSizeSpark                    OrganizationProjectsResponseOutputProjectsDatabasesInfraComputeSize = "spark"
 	OrganizationProjectsResponseOutputProjectsDatabasesInfraComputeSizeXlarge                   OrganizationProjectsResponseOutputProjectsDatabasesInfraComputeSize = "xlarge"
 )
 
@@ -2466,6 +2467,8 @@ func (e OrganizationProjectsResponseOutputProjectsDatabasesInfraComputeSize) Val
 	case OrganizationProjectsResponseOutputProjectsDatabasesInfraComputeSizePico:
 		return true
 	case OrganizationProjectsResponseOutputProjectsDatabasesInfraComputeSizeSmall:
+		return true
+	case OrganizationProjectsResponseOutputProjectsDatabasesInfraComputeSizeSpark:
 		return true
 	case OrganizationProjectsResponseOutputProjectsDatabasesInfraComputeSizeXlarge:
 		return true
