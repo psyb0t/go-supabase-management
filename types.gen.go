@@ -6364,6 +6364,7 @@ type BulkUpdateFunctionBody = []struct {
 	ImportMapPath  *string                      `json:"import_map_path,omitempty"`
 	Name           string                       `json:"name"`
 	Slug           string                       `json:"slug"`
+	SourceSha256   *string                      `json:"source_sha256,omitempty"`
 	Status         BulkUpdateFunctionBodyStatus `json:"status"`
 	VerifyJwt      *bool                        `json:"verify_jwt,omitempty"`
 	Version        int                          `json:"version"`

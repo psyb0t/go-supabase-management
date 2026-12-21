@@ -2,6 +2,12 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.10.0, 2026-12-21
+
+- Breaking: added `SourceSha256` (`*string`, `source_sha256`) to the items of `BulkUpdateFunctionBody`. The items are an anonymous struct, so code that builds that struct by hand, or assigns it to `V1BulkUpdateFunctionsJSONRequestBody`, must add the field.
+- `V1BulkUpdateFunctions`, `V1BulkUpdateFunctionsWithResponse` and `NewV1BulkUpdateFunctionsRequest` keep their signatures, but their body type has the new field.
+- Generated from the Supabase Management API spec, still version 1.0.0.
+
 ## v0.9.1, 2026-12-17
 
 - Regenerated the generated code (1 file changed, 3 insertions(+)).
