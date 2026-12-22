@@ -5369,6 +5369,36 @@ func (e V1AuthorizeUserParamsCodeChallengeMethod) Valid() bool {
 	}
 }
 
+// Defines values for V1AuthorizeUserParamsTargetFlow.
+const (
+	V1AuthorizeUserParamsTargetFlowChatgptSiwc V1AuthorizeUserParamsTargetFlow = "chatgpt_siwc"
+)
+
+// Valid indicates whether the value is a known member of the V1AuthorizeUserParamsTargetFlow enum.
+func (e V1AuthorizeUserParamsTargetFlow) Valid() bool {
+	switch e {
+	case V1AuthorizeUserParamsTargetFlowChatgptSiwc:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for V1AuthorizeUserParamsIdpHint.
+const (
+	V1AuthorizeUserParamsIdpHintClaude V1AuthorizeUserParamsIdpHint = "claude"
+)
+
+// Valid indicates whether the value is a known member of the V1AuthorizeUserParamsIdpHint enum.
+func (e V1AuthorizeUserParamsIdpHint) Valid() bool {
+	switch e {
+	case V1AuthorizeUserParamsIdpHintClaude:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for V1OauthAuthorizeProjectClaimParamsResponseType.
 const (
 	V1OauthAuthorizeProjectClaimParamsResponseTypeCode         V1OauthAuthorizeProjectClaimParamsResponseType = "code"
@@ -6287,16 +6317,19 @@ type BranchDeleteResponseOutputMessage string
 
 // BranchDetailResponseOutput defines model for BranchDetailResponse_Output.
 type BranchDetailResponseOutput struct {
-	DbHost          string                           `json:"db_host"`
-	DbPass          *string                          `json:"db_pass,omitempty"`
-	DbPort          int                              `json:"db_port"`
-	DbUser          *string                          `json:"db_user,omitempty"`
-	JwtSecret       *string                          `json:"jwt_secret,omitempty"`
-	PostgresEngine  string                           `json:"postgres_engine"`
-	PostgresVersion string                           `json:"postgres_version"`
-	Ref             string                           `json:"ref"`
-	ReleaseChannel  string                           `json:"release_channel"`
-	Status          BranchDetailResponseOutputStatus `json:"status"`
+	DbHost          string  `json:"db_host"`
+	DbPass          *string `json:"db_pass,omitempty"`
+	DbPort          int     `json:"db_port"`
+	DbUser          *string `json:"db_user,omitempty"`
+	JwtSecret       *string `json:"jwt_secret,omitempty"`
+	PostgresEngine  string  `json:"postgres_engine"`
+	PostgresVersion string  `json:"postgres_version"`
+	Ref             string  `json:"ref"`
+
+	// Region Region of the branch database.
+	Region         string                           `json:"region"`
+	ReleaseChannel string                           `json:"release_channel"`
+	Status         BranchDetailResponseOutputStatus `json:"status"`
 }
 
 // BranchDetailResponseOutputStatus defines model for BranchDetailResponseOutput.Status.
@@ -6320,7 +6353,10 @@ type BranchResponseOutput struct {
 	PrNumber             *int32                                    `json:"pr_number,omitempty"`
 	PreviewProjectStatus *BranchResponseOutputPreviewProjectStatus `json:"preview_project_status,omitempty"`
 	ProjectRef           string                                    `json:"project_ref"`
-	ReviewRequestedAt    *time.Time                                `json:"review_requested_at,omitempty"`
+
+	// Region Region of the branch database.
+	Region            string     `json:"region"`
+	ReviewRequestedAt *time.Time `json:"review_requested_at,omitempty"`
 
 	// Status This field is deprecated. List action runs to get branch status instead.
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
@@ -9796,8 +9832,12 @@ type V1AuthorizeUserParams struct {
 
 	// ProjectRef Project ref
 	ProjectRef *string `form:"project_ref,omitempty" json:"project_ref,omitempty"`
-	TargetFlow *string `form:"target_flow,omitempty" json:"target_flow,omitempty"`
-	IdpHint    *string `form:"idp_hint,omitempty" json:"idp_hint,omitempty"`
+
+	// TargetFlow Partner sign-in hint sent by ChatGPT
+	TargetFlow *V1AuthorizeUserParamsTargetFlow `form:"target_flow,omitempty" json:"target_flow,omitempty"`
+
+	// IdpHint Partner sign-in hint sent by Claude
+	IdpHint *V1AuthorizeUserParamsIdpHint `form:"idp_hint,omitempty" json:"idp_hint,omitempty"`
 
 	// Resource Resource indicator for MCP (Model Context Protocol) clients
 	Resource *string `form:"resource,omitempty" json:"resource,omitempty"`
@@ -9808,6 +9848,12 @@ type V1AuthorizeUserParamsResponseType string
 
 // V1AuthorizeUserParamsCodeChallengeMethod defines parameters for V1AuthorizeUser.
 type V1AuthorizeUserParamsCodeChallengeMethod string
+
+// V1AuthorizeUserParamsTargetFlow defines parameters for V1AuthorizeUser.
+type V1AuthorizeUserParamsTargetFlow string
+
+// V1AuthorizeUserParamsIdpHint defines parameters for V1AuthorizeUser.
+type V1AuthorizeUserParamsIdpHint string
 
 // V1OauthAuthorizeProjectClaimParams defines parameters for V1OauthAuthorizeProjectClaim.
 type V1OauthAuthorizeProjectClaimParams struct {

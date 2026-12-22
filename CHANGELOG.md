@@ -2,6 +2,12 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.11.0, 2026-12-22
+
+- Breaking: `V1AuthorizeUserParams.TargetFlow` changed from `*string` to `*V1AuthorizeUserParamsTargetFlow`, and `V1AuthorizeUserParams.IdpHint` changed from `*string` to `*V1AuthorizeUserParamsIdpHint`. Code that assigns plain string pointers must convert to the new types.
+- Added the enum types `V1AuthorizeUserParamsTargetFlow` with the value `V1AuthorizeUserParamsTargetFlowChatgptSiwc`, and `V1AuthorizeUserParamsIdpHint` with the value `V1AuthorizeUserParamsIdpHintClaude`. Both have a `Valid` method.
+- Added `Region` (`string`, `region`) to `BranchResponseOutput` and `BranchDetailResponseOutput`.
+
 ## v0.10.0, 2026-12-21
 
 - Breaking: added `SourceSha256` (`*string`, `source_sha256`) to the items of `BulkUpdateFunctionBody`. The items are an anonymous struct, so code that builds that struct by hand, or assigns it to `V1BulkUpdateFunctionsJSONRequestBody`, must add the field.
